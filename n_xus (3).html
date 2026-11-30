@@ -1,0 +1,2289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NΣXUS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pixel & Retro Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- MediaPipe Tasks Vision for Peace Hand Gesture Shutter -->
+    <script type="module">
+        import { GestureRecognizer, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3";
+        window.MediaPipeVision = { GestureRecognizer, FilesetResolver };
+    </script>
+    <style>
+        :root {
+            --nexus-obsidian: #1A1917;
+            --nexus-mahogany: #421A10;
+            --nexus-crimson: #7D322B;
+            --nexus-gold: #C88A1E;
+            --nexus-amber: #D59261;
+            --nexus-parchment: #CFC2BA;
+            --nexus-taupe: #9B816E;
+            --nexus-sage: #535D55;
+            --nexus-mystic: #1D4866;
+            --nexus-navy: #162436;
+        }
+
+        body {
+            font-family: 'Silkscreen', monospace;
+            background-color: var(--nexus-obsidian);
+            color: var(--nexus-parchment);
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(125, 50, 43, 0.24) 0%, transparent 45%),
+                radial-gradient(circle at 88% 85%, rgba(29, 72, 102, 0.28) 0%, transparent 48%),
+                linear-gradient(rgba(207, 194, 186, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(207, 194, 186, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+            overflow-x: hidden;
+        }
+
+        .font-pixel-title {
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        .font-pixel {
+            font-family: 'Silkscreen', monospace;
+        }
+
+        /* Aesthetic Camera Filters */
+        .filter-normal { filter: none; }
+        .filter-kamar { filter: sepia(0.28) contrast(1.08) brightness(1.04) saturate(1.22); }
+        .filter-astral { filter: contrast(1.16) saturate(1.15) hue-rotate(-14deg) brightness(1.03); }
+        .filter-velvet { filter: sepia(0.32) contrast(1.18) brightness(0.95) saturate(1.28); }
+        .filter-noir { filter: grayscale(1) contrast(1.3) brightness(0.98); }
+        .filter-quantum { filter: brightness(1.12) contrast(0.92) saturate(1.28) sepia(0.14); }
+        .filter-vibranium { filter: contrast(1.24) saturate(0.88) brightness(0.96) hue-rotate(155deg) sepia(0.12); }
+
+        @keyframes flashEffect {
+            0% { opacity: 0.96; }
+            100% { opacity: 0; }
+        }
+        .animate-flash {
+            animation: flashEffect 0.45s ease-out forwards;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(200, 138, 30, 0.55); }
+            50% { box-shadow: 0 0 0 10px rgba(200, 138, 30, 0); }
+        }
+        .peace-ready {
+            animation: pulseGlow 1.5s infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1A1917;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #535D55;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C88A1E;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-[#C88A1E] selection:text-[#1A1917]">
+
+    <!-- Flash Overlay -->
+    <div id="flash-overlay" class="fixed inset-0 bg-[#CFC2BA] pointer-events-none opacity-0 z-50"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-[#1A1917]/95 backdrop-blur-md border-b border-[#535D55]/60">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#7D322B] border-2 border-[#C88A1E] text-[#C88A1E] flex items-center justify-center shadow-lg shadow-[#421A10]/60 font-pixel-title text-base">
+                    Σ
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-pixel-title text-base sm:text-lg tracking-wider text-[#CFC2BA]">N<span class="text-[#C88A1E]">Σ</span>XUS</h1>
+                        <span id="header-earth-badge" class="hidden">EARTH-616</span>
+                    </div>
+                    <p class="text-[10px] font-pixel uppercase tracking-widest text-[#9B816E] mt-0.5">SACRED TIMELINE × MULTIVERSE PUZZLE</p>
+                </div>
+            </div>
+
+            <!-- Multiverse Status Pill -->
+            <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#162436] border border-[#1D4866] text-[11px] font-pixel text-[#CFC2BA]">
+                <span class="w-2 h-2 rounded-full bg-[#C88A1E] animate-pulse"></span>
+                <span id="header-status-text">EYE OF AGAMOTTO: ONLINE</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6">
+        
+        <!-- Notification Banner -->
+        <div id="toast-box" class="hidden mb-4 p-3 rounded-xl bg-[#421A10] border border-[#C88A1E] text-[#CFC2BA] text-xs flex items-center justify-between shadow-lg">
+            <span id="toast-message">Sanctum Message</span>
+            <button onclick="hideToast()" class="text-[#C88A1E] hover:text-white ml-4 font-bold">X</button>
+        </div>
+
+        <!-- VIEW 1: CAMERA BOOTH (Exact Screenshot Layout) -->
+        <div id="booth-view" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left Column: Camera Viewport + 7-Lens Bar Underneath (7 Cols) -->
+            <div class="lg:col-span-7 flex flex-col gap-4">
+                
+                <!-- Camera Viewport Card -->
+                <div class="relative w-full aspect-[4/3] bg-[#1A1917] rounded-2xl overflow-hidden shadow-2xl border-2 border-[#1D4866] flex items-center justify-center">
+                    <video id="webcam" autoplay playsinline muted class="w-full h-full object-cover transform -scale-x-100 filter-normal transition-all duration-300"></video>
+                    
+                    <!-- Hand Skeleton / Gesture Hold Progress Ring -->
+                    <div id="gesture-progress-box" class="hidden absolute top-4 left-4 z-20 bg-[#1A1917]/90 backdrop-blur-md border border-[#C88A1E] px-3.5 py-2 rounded-xl flex items-center gap-3">
+                        <div class="relative w-7 h-7 flex items-center justify-center">
+                            <svg class="w-7 h-7 -rotate-90" viewBox="0 0 36 36">
+                                <circle cx="18" cy="18" r="15" fill="none" stroke="#535D55" stroke-width="3.5"></circle>
+                                <circle id="gesture-ring" cx="18" cy="18" r="15" fill="none" stroke="#C88A1E" stroke-width="3.5" stroke-dasharray="94.2" stroke-dashoffset="94.2" stroke-linecap="round"></circle>
+                            </svg>
+                            <span class="absolute text-xs">🖕</span>
+                        </div>
+                        <div class="text-xs">
+                            <p class="font-bold text-[#C88A1E]" id="detected-gesture-name">REBEL SEAL LOCKED</p>
+                            <p class="text-[10px] text-[#9B816E]" id="detected-gesture-sub">Detecting signal...</p>
+                        </div>
+                    </div>
+
+                    <!-- Countdown Overlay -->
+                    <div id="countdown-overlay" class="hidden absolute inset-0 bg-[#1A1917]/60 backdrop-blur-[2px] flex flex-col items-center justify-center z-20">
+                        <span id="countdown-number" class="font-pixel-title text-7xl sm:text-8xl text-[#C88A1E] drop-shadow-[0_6px_0_#421A10] select-none">3</span>
+                        <span id="countdown-pose-label" class="mt-4 px-3.5 py-1.5 rounded-lg bg-[#7D322B] text-[#CFC2BA] text-xs font-pixel border border-[#C88A1E]">
+                            POSE 1 OF 4
+                        </span>
+                    </div>
+
+                    <!-- Camera Permission / Fallback Screen (Exact Match) -->
+                    <div id="camera-placeholder" class="hidden absolute inset-0 flex flex-col items-center justify-center text-[#CFC2BA] p-6 text-center bg-[#1A1917] z-10">
+                        <div class="w-12 h-12 rounded-xl bg-[#421A10]/60 border border-[#7D322B] flex items-center justify-center mb-4">
+                            <i data-lucide="camera-off" class="w-6 h-6 text-[#D59261]"></i>
+                        </div>
+                        <p class="font-pixel-title text-xs sm:text-sm tracking-wider mb-2 text-[#CFC2BA]">PORTAL BLOCKED</p>
+                        <p class="text-[11px] font-pixel text-[#9B816E] mb-5 max-w-xs leading-relaxed">GRANT CAMERA ACCESS TO OPEN THE MULTIVERSE VIEWFINDER IN NΣXUS.</p>
+                        <button onclick="initCamera()" class="px-5 py-2.5 bg-[#7D322B] hover:bg-[#421A10] text-[#CFC2BA] border border-[#D59261] rounded-xl text-xs font-pixel transition cursor-pointer shadow-lg">
+                            OPEN SLING RING
+                        </button>
+                    </div>
+
+                    <!-- Top-Right Quick Mirror Button -->
+                    <button onclick="toggleMirror()" title="Mirror Dimension" class="absolute top-3 right-3 z-20 p-2.5 rounded-xl bg-[#1A1917]/80 hover:bg-[#1D4866] text-[#CFC2BA] border border-[#535D55] transition cursor-pointer">
+                        <i data-lucide="flip-horizontal-2" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- Live Distortion / Comic Preview Canvas (Active for Weird Lenses) -->
+                    <canvas id="live-fx-canvas" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none z-[5]"></canvas>
+                </div>
+
+                <!-- 10 Aesthetic & Weird Filters Bar Directly Underneath Camera -->
+                <div class="bg-[#23262E] p-4 rounded-2xl border border-[#535D55]/70 shadow-lg">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <label class="text-xs font-pixel uppercase tracking-wider text-[#CFC2BA] flex items-center gap-2">
+                            <i data-lucide="sliders" class="w-3.5 h-3.5 text-[#C88A1E]"></i>
+                            EARTH-616 LENS (LEFT STRIP)
+                        </label>
+                        <span class="text-[10px] font-pixel text-[#9B816E]">RIGHT = MULTIVERSE PUZZLE</span>
+                    </div>
+                    <div id="filter-buttons" class="flex items-center gap-2 overflow-x-auto pb-1">
+                        <!-- 10 Filter Buttons Injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Sling Ring Trigger + Time Stone Delay + Assemble + Timeline Monitor (5 Cols) -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+                
+                <!-- Top Control Card -->
+                <div class="bg-[#23262E] p-4 rounded-2xl border border-[#535D55]/70 shadow-lg flex flex-col gap-4">
+                    
+                    <!-- Sling Ring Trigger Toggle Card -->
+                    <div class="p-3.5 rounded-xl bg-[#162436] border border-[#1D4866] flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-[#421A10] border border-[#C88A1E] flex items-center justify-center text-lg shrink-0">
+                                🖕
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-pixel text-[#CFC2BA]">SLING RING TRIGGER</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-[#C88A1E] text-[#1A1917] text-[9px] font-bold font-pixel">MYSTIC AI</span>
+                                </div>
+                                <p class="text-[10px] font-pixel text-[#9B816E] mt-1 leading-snug">
+                                    FLASH <span class="text-[#D59261]">MIDDLE FINGER ( 🖕 )</span> TO START — 2 SEC TO STRIKE POSE!
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Pill Switch -->
+                        <button id="btn-gesture-toggle" onclick="toggleGestureShutter()" aria-label="Toggle Sling Ring Trigger" class="relative w-12 h-6 rounded-full bg-[#3A3B48] border border-[#535D55] transition-colors cursor-pointer shrink-0">
+                            <span id="gesture-switch-knob" class="block w-4 h-4 rounded-full bg-[#9B816E] transform translate-x-1 transition-transform"></span>
+                        </button>
+                    </div>
+
+                    <!-- Time Stone Delay -->
+                    <div>
+                        <span class="text-[11px] font-pixel text-[#9B816E] block mb-2">TIMELINE MODE</span>
+                        <div class="grid grid-cols-2 gap-2.5 mb-3">
+                            <button onclick="setCaptureMode('dual4')" data-mode="dual4" class="mode-btn py-2.5 px-2.5 rounded-xl text-[11px] font-pixel bg-[#1D4866] text-[#CFC2BA] border-2 border-[#C88A1E] flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <i data-lucide="columns-2" class="w-3.5 h-3.5 text-[#C88A1E] shrink-0"></i>
+                                4 POSES · 2 CONCEPTS
+                            </button>
+                            <button onclick="setCaptureMode('eight8')" data-mode="eight8" class="mode-btn py-2.5 px-2.5 rounded-xl text-[11px] font-pixel bg-[#1A1917] text-[#9B816E] border border-[#535D55] hover:text-[#CFC2BA] flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <i data-lucide="grid-2x2" class="w-3.5 h-3.5 shrink-0"></i>
+                                8 POSES · FULL STRIP
+                            </button>
+                        </div>
+
+                        <span class="text-[11px] font-pixel text-[#9B816E] block mb-2">TIME STONE DELAY</span>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button onclick="setTimer(3)" data-timer="3" class="timer-btn py-2.5 px-3 rounded-xl text-xs font-pixel bg-[#1D4866] text-[#CFC2BA] border-2 border-[#C88A1E] flex items-center justify-center gap-2 transition cursor-pointer">
+                                <i data-lucide="timer" class="w-3.5 h-3.5 text-[#C88A1E]"></i>
+                                3 SEC LOOP
+                            </button>
+                            <button onclick="setTimer(5)" data-timer="5" class="timer-btn py-2.5 px-3 rounded-xl text-xs font-pixel bg-[#1A1917] text-[#9B816E] border border-[#535D55] hover:text-[#CFC2BA] flex items-center justify-center gap-2 transition cursor-pointer">
+                                <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                                5 SEC LOOP
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Main Assemble Poses Button -->
+                    <button id="btn-capture" onclick="startPhotoSession()" class="w-full py-3.5 px-5 rounded-xl bg-[#7D322B] hover:bg-[#421A10] active:scale-98 text-[#CFC2BA] border-2 border-[#C88A1E] font-pixel text-xs tracking-wider shadow-lg shadow-[#421A10]/60 transition flex items-center justify-center gap-2.5 cursor-pointer">
+                        <span class="w-3 h-3 rounded-full bg-[#C88A1E]"></span>
+                        <span id="capture-btn-text">ASSEMBLE 4 POSES</span>
+                    </button>
+                </div>
+
+                <!-- Timeline Monitor Card -->
+                <div class="bg-[#23262E] p-4 rounded-2xl border border-[#535D55]/70 shadow-lg">
+                    <div class="flex items-center justify-between mb-3">
+                        <span id="timeline-monitor-title" class="text-[11px] font-pixel uppercase tracking-wider text-[#CFC2BA]">TIMELINE MONITOR (616 · VARIANT)</span>
+                        <span id="preview-counter" class="text-[11px] font-pixel text-[#C88A1E]">0 / 4</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5" id="live-slots-grid">
+                        <!-- 8 Slots (4 rows x 2 cols) injected by JS -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- VIEW 2: PURIKURA DOODLE & DUAL-STRIP CUSTOMIZER -->
+        <div id="result-view" class="hidden flex-col gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Left: Interactive Dual Strip + Purikura Drawing Canvas (6 Cols) -->
+                <div class="lg:col-span-6 flex flex-col items-center bg-[#23262E] p-5 sm:p-6 rounded-2xl border border-[#535D55] shadow-lg">
+                    <div class="w-full flex items-center justify-between mb-3">
+                        <span class="text-xs font-pixel text-[#C88A1E] flex items-center gap-1.5">
+                            <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+                            ELDRITCH DOODLE CANVAS ACTIVE
+                        </span>
+                        <span class="text-[10px] font-pixel text-[#9B816E]">DRAW OR DRAG RELICS</span>
+                    </div>
+
+                    <!-- Layered Strip + Freehand Doodle Canvas Container -->
+                    <div id="strip-stage" class="relative max-w-full shadow-2xl rounded-xl overflow-hidden border-2 border-[#535D55] select-none touch-none">
+                        <!-- Base Photo Strip Canvas (Left Real + Right Astral Collage + Frame) -->
+                        <canvas id="base-strip-canvas" class="block max-w-full h-auto"></canvas>
+                        <!-- Transparent Freehand Drawing Layer -->
+                        <canvas id="doodle-canvas" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
+                        <!-- Interactive Draggable Stickers Container -->
+                        <div id="interactive-stickers-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+                    </div>
+
+                    <p class="mt-3 text-[11px] font-pixel text-[#9B816E] text-center">
+                        Draw runes on either side • Tap any relic to summon & drag into position
+                    </p>
+                </div>
+
+                <!-- Right: Customizer & Doodle Studio Controls (6 Cols) -->
+                <div class="lg:col-span-6 flex flex-col gap-5">
+                    
+                    <!-- 1. Top Actions: Retake / Download PNG -->
+                    <div class="bg-[#23262E] p-4 rounded-2xl border border-[#535D55] shadow-lg flex flex-wrap items-center justify-between gap-3">
+                        <button onclick="retakePhotos()" class="flex-1 py-2.5 px-4 rounded-xl bg-[#162436] hover:bg-[#1D4866] text-[#CFC2BA] border border-[#1D4866] text-xs font-pixel flex items-center justify-center gap-2 transition cursor-pointer">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            RESET TIMELINE
+                        </button>
+                        <button onclick="downloadFinalStrip()" class="flex-1 py-2.5 px-4 rounded-xl bg-[#7D322B] hover:bg-[#421A10] text-[#CFC2BA] border-2 border-[#C88A1E] text-xs font-pixel shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
+                            <i data-lucide="download" class="w-4 h-4 text-[#C88A1E]"></i>
+                            EXPORT ARTIFACT
+                        </button>
+                    </div>
+                    <!-- 2. 10 Strip Frame Colors + 4 Patterned Strip Variants -->
+                    <div class="bg-[#23262E] p-5 rounded-2xl border border-[#535D55] shadow-lg flex flex-col gap-4">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-pixel uppercase tracking-wider text-[#CFC2BA] block">Sanctum Relic Frame (10 Colors + 4 Motifs)</label>
+                            <span class="text-[10px] font-pixel text-[#D59261]">QUANTUM SPECTRUM</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-2" id="frame-options">
+                            <!-- 14 Strip Colors & Patterns Injected by JS -->
+                        </div>
+
+                        <!-- Pop-Art Puzzle Pieces Density (Hidden in 8-Pose Full Strip mode) -->
+                        <div id="puzzle-controls-wrapper" class="flex flex-col gap-4">
+                        <div>
+                            <span class="text-[11px] font-pixel text-[#9B816E] block mb-2">Pop-Art Puzzle Pieces</span>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="setStarDensity('low')" data-stars="low" class="star-density-btn py-2 px-3 rounded-xl border border-[#535D55] bg-[#1A1917] text-xs font-pixel text-[#9B816E] hover:border-[#9B816E] hover:text-[#CFC2BA] transition cursor-pointer">
+                                    FEW TILES
+                                </button>
+                                <button onclick="setStarDensity('medium')" data-stars="medium" class="star-density-btn py-2 px-3 rounded-xl border-2 border-[#C88A1E] bg-[#1D4866] text-[#CFC2BA] text-xs font-pixel transition cursor-pointer">
+                                    NEXUS PUZZLE
+                                </button>
+                                <button onclick="setStarDensity('high')" data-stars="high" class="star-density-btn py-2 px-3 rounded-xl border border-[#535D55] bg-[#1A1917] text-xs font-pixel text-[#9B816E] hover:border-[#9B816E] hover:text-[#CFC2BA] transition cursor-pointer">
+                                    FULL MOSAIC
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Canvas Weave & Puzzle Relief -->
+                        <div>
+                            <span class="text-[11px] font-pixel text-[#9B816E] block mb-2">Canvas Weave & Cut Depth</span>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="setCrtIntensity('subtle')" data-crt="subtle" class="crt-btn py-2 px-3 rounded-xl border border-[#535D55] bg-[#1A1917] text-xs font-pixel text-[#9B816E] hover:border-[#9B816E] hover:text-[#CFC2BA] transition cursor-pointer">
+                                    FINE LINEN
+                                </button>
+                                <button onclick="setCrtIntensity('classic')" data-crt="classic" class="crt-btn py-2 px-3 rounded-xl border-2 border-[#C88A1E] bg-[#1D4866] text-[#CFC2BA] text-xs font-pixel transition cursor-pointer">
+                                    GALLERY CUT
+                                </button>
+                                <button onclick="setCrtIntensity('heavy')" data-crt="heavy" class="crt-btn py-2 px-3 rounded-xl border border-[#535D55] bg-[#1A1917] text-xs font-pixel text-[#9B816E] hover:border-[#9B816E] hover:text-[#CFC2BA] transition cursor-pointer">
+                                    DEEP JIGSAW
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Pinstripe Halftone & Paper Grain -->
+                        <div>
+                            <span class="text-[11px] font-pixel text-[#9B816E] block mb-2">Pinstripe & Film Grain</span>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="setCrtIntensity('subtle')" data-crt="subtle" class="crt-btn py-2 px-3 rounded-xl border border-[#535D55] bg-[#1A1917] text-xs font-pixel text-[#9B816E] hover:border-[#9B816E] hover:text-[#CFC2BA] transition cursor-pointer">
+                                    SOFT FILM
+                                </button>
+                                <button onclick="setCrtIntensity('classic')" data-crt="classic" class="crt-btn py-2 px-3 rounded-xl border-2 border-[#C88A1E] bg-[#1D4866] text-[#CFC2BA] text-xs font-pixel transition cursor-pointer">
+                                    SANCTUM ZINE
+                                </button>
+                                <button onclick="setCrtIntensity('heavy')" data-crt="heavy" class="crt-btn py-2 px-3 rounded-xl border border-[#535D55] bg-[#1A1917] text-xs font-pixel text-[#9B816E] hover:border-[#9B816E] hover:text-[#CFC2BA] transition cursor-pointer">
+                                    GRUNGE PRINT
+                                </button>
+                            </div>
+                        </div>
+                        </div>
+
+                        <!-- Timeline Caption & Date Stamp -->
+                        <div class="flex flex-col gap-2.5 pt-2 border-t border-[#535D55]/60">
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="strip-caption" value="NΣXUS // EARTH-616" oninput="updateStripBase()" class="flex-1 px-3 py-2 rounded-xl bg-[#1A1917] border border-[#535D55] text-xs font-pixel text-[#CFC2BA] focus:outline-none focus:border-[#C88A1E]">
+                                <button onclick="rerollEarthCaption()" class="px-3 py-2 rounded-xl bg-[#162436] hover:bg-[#1D4866] border border-[#C88A1E] text-xs font-pixel text-[#C88A1E] transition cursor-pointer">
+                                    ⇄ EARTH
+                                </button>
+                            </div>
+                            <label class="flex items-center gap-2 text-xs font-pixel text-[#9B816E] cursor-pointer select-none">
+                                <input type="checkbox" id="toggle-date" checked onchange="updateStripBase()" class="rounded border-[#535D55] bg-[#1A1917] accent-[#C88A1E]">
+                                Stamp Chrono Date (YYYY.MM.DD)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 3. Purikura Freehand Doodle Brush Studio -->
+                    <div class="bg-[#23262E] p-5 rounded-2xl border border-[#535D55] shadow-lg flex flex-col gap-3.5">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-pixel uppercase tracking-wider text-[#CFC2BA] flex items-center gap-2">
+                                <i data-lucide="brush" class="w-3.5 h-3.5 text-[#C88A1E]"></i>
+                                Eldritch Doodle Pad
+                            </label>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="undoDoodle()" class="px-2.5 py-1 rounded-lg bg-[#162436] hover:bg-[#1D4866] text-[11px] font-pixel text-[#CFC2BA] border border-[#535D55] transition cursor-pointer">
+                                    REWIND
+                                </button>
+                                <button onclick="clearDoodle()" class="px-2.5 py-1 rounded-lg bg-[#421A10] hover:bg-[#7D322B] text-[11px] font-pixel text-[#CFC2BA] border border-[#7D322B] transition cursor-pointer">
+                                    WIPE
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Brush Style -->
+                        <div class="grid grid-cols-4 gap-2">
+                            <button onclick="setBrushTool('pen')" data-tool="pen" class="tool-btn py-2 px-2 rounded-xl border-2 border-[#C88A1E] bg-[#1D4866] text-[#CFC2BA] text-[11px] font-pixel cursor-pointer">RUNE PEN</button>
+                            <button onclick="setBrushTool('marker')" data-tool="marker" class="tool-btn py-2 px-2 rounded-xl border border-[#535D55] bg-[#1A1917] text-[#9B816E] text-[11px] font-pixel cursor-pointer">CHISEL</button>
+                            <button onclick="setBrushTool('neon')" data-tool="neon" class="tool-btn py-2 px-2 rounded-xl border border-[#535D55] bg-[#1A1917] text-[#9B816E] text-[11px] font-pixel cursor-pointer">ELDRITCH</button>
+                            <button onclick="setBrushTool('eraser')" data-tool="eraser" class="tool-btn py-2 px-2 rounded-xl border border-[#535D55] bg-[#1A1917] text-[#9B816E] text-[11px] font-pixel cursor-pointer">ERASE</button>
+                        </div>
+
+                        <!-- Brush Colors & Size -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <div class="flex items-center gap-2" id="brush-colors">
+                                <button onclick="setBrushColor('#CFC2BA')" style="background:#CFC2BA" class="color-btn w-6 h-6 rounded-full ring-2 ring-offset-2 ring-offset-[#23262E] ring-[#C88A1E] cursor-pointer"></button>
+                                <button onclick="setBrushColor('#1A1917')" style="background:#1A1917" class="color-btn w-6 h-6 rounded-full border border-[#535D55] cursor-pointer"></button>
+                                <button onclick="setBrushColor('#7D322B')" style="background:#7D322B" class="color-btn w-6 h-6 rounded-full cursor-pointer"></button>
+                                <button onclick="setBrushColor('#C88A1E')" style="background:#C88A1E" class="color-btn w-6 h-6 rounded-full cursor-pointer"></button>
+                                <button onclick="setBrushColor('#D59261')" style="background:#D59261" class="color-btn w-6 h-6 rounded-full cursor-pointer"></button>
+                                <button onclick="setBrushColor('#1D4866')" style="background:#1D4866" class="color-btn w-6 h-6 rounded-full cursor-pointer"></button>
+                                <button onclick="setBrushColor('#535D55')" style="background:#535D55" class="color-btn w-6 h-6 rounded-full cursor-pointer"></button>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-pixel text-[#9B816E]">SIZE</span>
+                                <input type="range" id="brush-size" min="2" max="18" value="5" class="w-20 accent-[#C88A1E] cursor-pointer">
+                            </div>
+                        </div>
+
+                        <!-- 22 Custom Craft Relics (From Sticker Sheet + Custom Sheet Loader) -->
+                        <div class="pt-3 border-t border-[#535D55]">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-pixel text-[#9B816E]">SANCTUM RELICS (TAP TO SUMMON)</span>
+                                <div class="flex items-center gap-2">
+                                    <label class="px-2 py-0.5 rounded bg-[#162436] hover:bg-[#1D4866] border border-[#535D55] text-[10px] font-pixel text-[#CFC2BA] cursor-pointer transition">
+                                        UPLOAD SHEET
+                                        <input type="file" id="sticker-sheet-upload" accept="image/*" class="hidden" onchange="handleCustomSheetUpload(event)">
+                                    </label>
+                                    <button onclick="clearStickers()" class="text-[11px] font-pixel text-[#D59261] hover:underline cursor-pointer">BANISH ALL</button>
+                                </div>
+                            </div>
+                            <div id="sticker-tray" class="grid grid-cols-5 sm:grid-cols-6 gap-2 max-h-44 overflow-y-auto pr-1">
+                                <!-- 22 Custom Stickers Injected by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-4 text-center text-[11px] font-pixel text-[#9B816E] border-t border-[#535D55] bg-[#1A1917]">
+        NΣXUS MULTIVERSE PHOTOBOOTH • REAL LENS × MULTIVERSE JIGSAW PUZZLE
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // Filter out harmless TensorFlow Lite / MediaPipe C++ INFO logs emitted via console.error
+        const _origConsoleError = console.error;
+        console.error = function (...args) {
+            if (typeof args[0] === 'string' && args[0].includes('INFO: Created TensorFlow Lite XNNPACK delegate')) {
+                return;
+            }
+            _origConsoleError.apply(console, args);
+        };
+
+        // --- Core Multiverse & Photobooth State ---
+        const state = {
+            stream: null,
+            mirrored: true,
+            captureMode: 'dual4', // 'dual4' = 4 poses (Left Lens + Right Puzzle) | 'eight8' = 8 unique poses across both columns
+            timerSeconds: 3,
+            activeFilter: 'normal',
+            isCapturing: false,
+            realPhotos: [],
+            pixelPhotos: [],
+            starDensity: 'medium',
+            crtIntensity: 'classic',
+            frameId: 'event-horizon',
+            brushTool: 'pen',
+            brushColor: '#CFC2BA',
+            brushSize: 5,
+            doodleHistory: [],
+            actionStack: [], // Tracks chronological order of strokes & stickers for REWIND
+            activeStickers: [],
+            stickerCatalog: [],
+            gestureEnabled: false,
+            gestureRecognizer: null,
+            peaceHoldStart: null,
+            userEarthCode: 'EARTH-616'
+        };
+        // --- 11 Dimensional & Cute Lens Filters (Pure Artifact/Multiverse Terms, Zero Character Names) ---
+        // --- 10 Dimensional, Color & Weird Distortion Lenses (Cinematic Artifact Terms, Zero Character Names) ---
+        const FILTERS = [
+            { id: 'normal', name: 'Sacred Timeline', css: 'filter-normal', weird: false },
+            { id: 'mirror', name: 'Mirror Dimension', css: 'filter-normal', weird: true },
+            { id: 'fisheye', name: 'Quantum Fisheye', css: 'filter-normal', weird: true },
+            { id: 'comic', name: 'Multiverse Comic', css: 'filter-normal', weird: true },
+            { id: 'glitch', name: 'Temporal Glitch', css: 'filter-normal', weird: true },
+            { id: 'blush', name: 'Starlight Blush', css: 'filter-quantum', weird: false },
+            { id: 'kamar', name: 'Kamar-Taj Sun', css: 'filter-kamar', weird: false },
+            { id: 'astral', name: 'Astral Plane', css: 'filter-astral', weird: false },
+            { id: 'velvet', name: 'Cloak Velvet', css: 'filter-velvet', weird: false },
+            { id: 'noir', name: 'Shadow Noir', css: 'filter-noir', weird: false }
+        ];
+
+        // --- 10 Strip Frame Colors (6 Solid + 4 Reference Splits) + 4 Patterned Motifs (2-Word Physics & Multiverse Terms) ---
+        const FRAMES = [
+            { id: 'event-horizon', name: 'Event Horizon', type: 'solid', bg: '#141416', text: '#F4F1EA' },
+            { id: 'quantum-photon', name: 'Quantum Photon', type: 'solid', bg: '#F8F8FA', text: '#141416' },
+            { id: 'titanium-isotope', name: 'Titanium Isotope', type: 'solid', bg: '#C8D0D8', text: '#141416' },
+            { id: 'aether-redshift', name: 'Aether Red-Shift', type: 'solid', bg: '#A62639', text: '#F8F8FA' },
+            { id: 'cherenkov-cobalt', name: 'Cherenkov Cobalt', type: 'solid', bg: '#1D56B5', text: '#F8F8FA' },
+            { id: 'entropy-gold', name: 'Entropy Gold', type: 'solid', bg: '#F0B429', text: '#141416' },
+            { id: 'baryon-moss', name: 'Baryon Moss', type: 'split', left: '#523D2D', right: '#F4EFE6', text: '#F4EFE6' },
+            { id: 'cherry-quark', name: 'Cherry Quark', type: 'split', left: '#670626', right: '#BAD797', text: '#F4EFE6' },
+            { id: 'nebula-lilac', name: 'Nebula Lilac', type: 'split', left: '#6C6C6A', right: '#E8CCD8', text: '#141416' },
+            { id: 'tachyon-neon', name: 'Tachyon Neon', type: 'split', left: '#FF0054', right: '#9EFF00', text: '#141416' },
+            // 4 Patterned Strip Motifs (Polkadot, Vertical Stripes, Checkered Grid, Starry Sparkles)
+            { id: 'sanctum-polkadot', name: 'Sanctum Polkadot', type: 'pattern', pattern: 'polkadot', bg: '#F4EFE6', accent: '#A62639', text: '#141416' },
+            { id: 'gravity-waves', name: 'Gravity Waves', type: 'pattern', pattern: 'stripes', bg: '#F8F8FA', accent: '#1D56B5', text: '#141416' },
+            { id: 'quantum-checker', name: 'Quantum Checker', type: 'pattern', pattern: 'checker', bg: '#F8F8FA', accent: '#162436', text: '#141416' },
+            { id: 'cosmos-starlight', name: 'Cosmos Starlight', type: 'pattern', pattern: 'stars', bg: '#162436', accent: '#F0B429', text: '#F8F8FA' }
+        ];
+
+        const ICONIC_EARTHS = ['EARTH-616', 'EARTH-199999', 'EARTH-838', 'EARTH-1610', 'EARTH-928', 'EARTH-65', 'EARTH-10005', 'EARTH-96283'];
+
+        function generateRandomEarthCode() {
+            if (Math.random() < 0.45) {
+                return ICONIC_EARTHS[Math.floor(Math.random() * ICONIC_EARTHS.length)];
+            }
+            const num = Math.floor(100 + Math.random() * 8900);
+            return `EARTH-${num}`;
+        }
+
+        function assignUserEarth(forceNew = false) {
+            try {
+                let code = !forceNew ? sessionStorage.getItem('nexus_user_earth') : null;
+                if (!code) {
+                    code = generateRandomEarthCode();
+                    sessionStorage.setItem('nexus_user_earth', code);
+                }
+                state.userEarthCode = code;
+            } catch (e) {
+                state.userEarthCode = generateRandomEarthCode();
+            }
+
+            const earthNum = state.userEarthCode.replace('EARTH-', '');
+            const badge = document.getElementById('header-earth-badge');
+            const monitorTitle = document.getElementById('timeline-monitor-title');
+            const captionInput = document.getElementById('strip-caption');
+
+            if (badge) badge.textContent = state.userEarthCode;
+            if (monitorTitle) monitorTitle.textContent = `TIMELINE MONITOR (${earthNum} · VARIANT)`;
+            if (captionInput) captionInput.value = `NΣXUS // ${state.userEarthCode}`;
+            renderLivePreviewGrid();
+        }
+
+        function rerollEarthCaption() {
+            assignUserEarth(true);
+            updateStripBase();
+            showToast(`Timeline shifted to ${state.userEarthCode}!`);
+        }
+
+        // --- Built-In 22 Custom Craft Relics (Matching User Sticker Sheet) ---
+        const BUILTIN_CRAFT_STICKERS = [
+            {
+                name: 'Retro Digicam',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="20" width="92" height="80" rx="14" fill="#9A9691" stroke="#53504C" stroke-width="3"/><rect x="34" y="38" width="44" height="34" rx="4" fill="#232528" stroke="#6E6B66" stroke-width="3"/><circle cx="92" cy="56" r="10" fill="#B5B1AC" stroke="#53504C" stroke-width="2"/><circle cx="92" cy="56" r="4" fill="#7D7974"/><rect x="44" y="25" width="24" height="6" rx="2" fill="#464442"/><circle cx="24" cy="34" r="4" fill="#F2C94C"/><circle cx="25" cy="75" r="6" fill="#D59261"/></svg>`
+            },
+            {
+                name: 'Gingham Strawberry',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="ginghamRed" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFF8F6"/><rect width="6" height="12" fill="#C93B3B" fill-opacity="0.55"/><rect width="12" height="6" fill="#C93B3B" fill-opacity="0.55"/></pattern></defs><path d="M60 106 C28 84 20 52 34 36 C46 24 74 24 86 36 C100 52 92 84 60 106 Z" fill="url(#ginghamRed)" stroke="#9E2A2A" stroke-width="3"/><path d="M32 38 Q46 22 60 36 Q74 22 88 38 Q72 46 60 38 Q48 46 32 38 Z" fill="#639A46" stroke="#3E6B29" stroke-width="2.5"/><rect x="57" y="16" width="6" height="14" rx="2" fill="#5C3A21"/></svg>`
+            },
+            {
+                name: 'Crescent Wax Seal',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="48" fill="#17345C" stroke="#0E213D" stroke-width="4"/><circle cx="60" cy="60" r="37" fill="#1D4478" stroke="#C89D46" stroke-width="2.5"/><path d="M64 34 A24 24 0 1 0 82 74 A19 19 0 1 1 64 34 Z" fill="#DFB858" stroke="#8F6B22" stroke-width="1.5"/><circle cx="76" cy="44" r="2.5" fill="#DFB858"/><circle cx="82" cy="56" r="2" fill="#DFB858"/></svg>`
+            },
+            {
+                name: 'Apple Keychain',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><path d="M60 16 L68 34 L52 34 Z" fill="none" stroke="#B82929" stroke-width="4" stroke-linejoin="round"/><path d="M60 46 C42 36 22 48 24 72 C26 94 46 106 60 100 C74 106 94 94 96 72 C98 48 78 36 60 46 Z" fill="#9E1B1B" stroke="#6E1111" stroke-width="3"/><ellipse cx="60" cy="73" rx="22" ry="20" fill="#F2E4C6"/><circle cx="55" cy="70" r="2.2" fill="#3B2314"/><circle cx="65" cy="70" r="2.2" fill="#3B2314"/><ellipse cx="72" cy="43" rx="9" ry="5" transform="rotate(-25 72 43)" fill="#6BA33E"/></svg>`
+            },
+            {
+                name: 'Yellow Check Star',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="ginghamYel" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFFDF5"/><rect width="6" height="12" fill="#F2C84B" fill-opacity="0.65"/><rect width="12" height="6" fill="#F2C84B" fill-opacity="0.65"/></pattern></defs><polygon points="60,12 74,42 108,46 83,70 89,104 60,88 31,104 37,70 12,46 46,42" fill="url(#ginghamYel)" stroke="#D9A826" stroke-width="3.5" stroke-linejoin="round"/></svg>`
+            },
+            {
+                name: 'Layered Crimson Star',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><polygon points="60,10 75,41 110,45 84,70 91,105 60,88 29,105 36,70 10,45 45,41" fill="#5E1916" stroke="#3B0D0B" stroke-width="2.5"/><polygon points="60,24 71,46 96,49 77,67 82,92 60,80 38,92 43,67 24,49 49,46" fill="#A63429"/><polygon points="60,38 67,52 82,54 71,65 74,80 60,73 46,80 49,65 38,54 53,52" fill="#D9A12B"/></svg>`
+            },
+            {
+                name: 'Ceramic Apple Dish',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><path d="M60 36 C38 24 18 40 20 68 C22 94 44 106 60 100 C76 106 98 94 100 68 C102 40 82 24 60 36 Z" fill="#8C1919" stroke="#590D0D" stroke-width="3"/><ellipse cx="60" cy="68" rx="26" ry="23" fill="#E8D8B5"/><circle cx="56" cy="65" r="2.4" fill="#3D2616"/><circle cx="64" cy="65" r="2.4" fill="#3D2616"/><circle cx="60" cy="72" r="2.4" fill="#3D2616"/><path d="M56 34 Q42 18 32 28 Q44 38 56 34 Z" fill="#5D8C36"/></svg>`
+            },
+            {
+                name: 'Periwinkle Swirl Star',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><polygon points="60,14 74,43 106,47 82,70 88,102 60,87 32,102 38,70 14,47 46,43" fill="#7D8EC4" stroke="#536396" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="62" r="14" fill="none" stroke="#475582" stroke-width="3"/><path d="M60 55 A7 7 0 1 1 54 63" fill="none" stroke="#475582" stroke-width="2.5"/></svg>`
+            },
+            {
+                name: 'Tomato Heart',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><path d="M60 102 C22 78 14 44 32 28 C46 16 56 26 60 34 C64 26 74 16 88 28 C106 44 98 78 60 102 Z" fill="#D93223" stroke="#9E1B11" stroke-width="3"/><path d="M44 42 C32 42 28 58 42 74 C50 82 54 62 44 42 Z" fill="#F29F38"/><path d="M76 42 C88 42 92 58 78 74 C70 82 66 62 76 42 Z" fill="#F29F38"/><circle cx="40" cy="56" r="2" fill="#FFF3B0"/><circle cx="80" cy="56" r="2" fill="#FFF3B0"/></svg>`
+            },
+            {
+                name: 'Orange Slice',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="48" fill="#F28518" stroke="#D9680B" stroke-width="3"/><circle cx="60" cy="60" r="42" fill="#FFF5E0"/><circle cx="60" cy="60" r="38" fill="#F59622"/><g stroke="#FFF5E0" stroke-width="3"><line x1="60" y1="20" x2="60" y2="100"/><line x1="20" y1="60" x2="100" y2="60"/><line x1="32" y1="32" x2="88" y2="88"/><line x1="88" y1="32" x2="32" y2="88"/></g><circle cx="60" cy="60" r="5" fill="#FFF5E0"/></svg>`
+            },
+            {
+                name: 'Iced Apple Tea',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><line x1="74" y1="12" x2="66" y2="42" stroke="#E0A899" stroke-width="4" stroke-linecap="round"/><polygon points="34,40 86,40 78,104 42,104" fill="#9E3B24" stroke="#6E2414" stroke-width="2.5"/><ellipse cx="60" cy="40" rx="26" ry="6" fill="#D9B48F" stroke="#8C6D53" stroke-width="2"/><rect x="44" y="60" width="32" height="24" rx="2" fill="#F5EFE6"/><text x="60" y="74" font-size="6" font-family="monospace" text-anchor="middle" fill="#1A1917">APPLE TEA</text></svg>`
+            },
+            {
+                name: 'Hello Name Patch',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="30" y="14" width="60" height="92" rx="8" fill="#BA2727" stroke="#821515" stroke-width="3"/><rect x="48" y="22" width="34" height="76" rx="4" fill="#F5F3F0"/><text x="41" y="60" font-size="8" font-family="sans-serif" font-weight="bold" fill="#F5F3F0" transform="rotate(-90 41 60)" text-anchor="middle">HELLO, I AM</text></svg>`
+            },
+            {
+                name: 'Denim Gingham Heart',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><path d="M60 104 C20 78 12 42 32 26 C46 14 56 26 60 34 C64 26 74 14 88 26 C108 42 100 78 60 104 Z" fill="#B84B4B" stroke="#8C2D2D" stroke-width="3"/><path d="M60 88 C34 70 28 46 42 36 C50 28 57 36 60 42 C63 36 70 28 78 36 C92 46 86 70 60 88 Z" fill="#4D688A" stroke="#2F435C" stroke-width="2" stroke-dasharray="3 2"/></svg>`
+            },
+            {
+                name: 'Swan Ceramic Clock',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="46" fill="#E6E1D6" stroke="#B8B0A0" stroke-width="3"/><circle cx="60" cy="60" r="28" fill="#B5C7D9" stroke="#96A8BA" stroke-width="2"/><line x1="60" y1="60" x2="60" y2="42" stroke="#3A3835" stroke-width="2.5" stroke-linecap="round"/><line x1="60" y1="60" x2="74" y2="64" stroke="#3A3835" stroke-width="2.5" stroke-linecap="round"/><text x="60" y="26" font-size="9" font-family="serif" text-anchor="middle" fill="#4A4640">12</text><text x="60" y="101" font-size="9" font-family="serif" text-anchor="middle" fill="#4A4640">6</text></svg>`
+            },
+            {
+                name: 'Starry Anchor Clip',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><path d="M44 26 C44 16 76 16 76 26 L82 68 L98 76 C102 86 92 98 80 96 L60 90 L40 96 C28 98 18 86 22 76 L38 68 Z" fill="#9AC2BA" stroke="#689189" stroke-width="3"/><circle cx="60" cy="30" r="8" fill="#1A1917"/><polygon points="60,50 63,56 70,57 65,62 66,68 60,65 54,68 55,62 50,57 57,56" fill="#E09F3E"/></svg>`
+            },
+            {
+                name: 'Retro MiniDisc',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="18" width="84" height="84" rx="6" fill="#DCE3E8" fill-opacity="0.85" stroke="#7A868E" stroke-width="3"/><circle cx="60" cy="60" r="34" fill="#5D7D9A" stroke="#3A5266" stroke-width="2"/><circle cx="60" cy="60" r="11" fill="#E6ECF0" stroke="#46525A" stroke-width="3"/></svg>`
+            },
+            {
+                name: 'Pencil Rosette',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="44" fill="#E8C69B" stroke="#C92A2A" stroke-width="6" stroke-dasharray="6 4"/><polygon points="60,44 65,54 76,55 68,63 70,74 60,68 50,74 52,63 44,55 55,54" fill="#F5F7FA" stroke="#B0B8C2" stroke-width="1.5"/></svg>`
+            },
+            {
+                name: 'Pink Tulip Bouquet',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><polygon points="60,14 96,74 60,106 24,74" fill="#D4BE9C" stroke="#A8906C" stroke-width="2.5"/><ellipse cx="46" cy="76" rx="7" ry="11" fill="#E88D9E"/><ellipse cx="60" cy="80" rx="7" ry="11" fill="#F2B6C1"/><ellipse cx="74" cy="76" rx="7" ry="11" fill="#E88D9E"/></svg>`
+            },
+            {
+                name: 'Cherry Candy Pack',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="28" y="20" width="64" height="80" rx="4" fill="#F2C6CE" stroke="#D49AA5" stroke-width="2.5"/><circle cx="56" cy="64" r="11" fill="#B81D2D"/><path d="M56 53 Q64 42 72 48" fill="none" stroke="#4D7C32" stroke-width="2.5"/></svg>`
+            },
+            {
+                name: 'Golden Croissant',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><path d="M18 76 C24 44 48 34 60 34 C72 34 96 44 102 76 C88 84 76 74 60 74 C44 74 32 84 18 76 Z" fill="#D9822B" stroke="#9C5214" stroke-width="3"/><path d="M44 38 Q48 58 42 75 M76 38 Q72 58 78 75" fill="none" stroke="#9C5214" stroke-width="2.5"/></svg>`
+            },
+            {
+                name: 'Gingham Ribbon Bow',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><polygon points="60,44 24,26 28,62" fill="#5E6E54" stroke="#3C4735" stroke-width="2.5"/><polygon points="60,44 96,26 92,62" fill="#5E6E54" stroke="#3C4735" stroke-width="2.5"/><polygon points="56,48 32,96 44,100 60,56" fill="#76876B" stroke="#3C4735" stroke-width="2"/><polygon points="64,48 88,96 76,100 60,56" fill="#76876B" stroke="#3C4735" stroke-width="2"/><rect x="53" y="38" width="14" height="14" rx="3" fill="#47543F"/></svg>`
+            },
+            {
+                name: 'Mar Del Plata Plate',
+                svg: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="34" width="96" height="52" rx="6" fill="#E8ECEF" stroke="#3D5A73" stroke-width="3.5"/><rect x="16" y="38" width="88" height="44" rx="3" fill="none" stroke="#6E8BA3" stroke-width="1.5"/><text x="60" y="49" font-size="6.5" font-family="monospace" font-weight="bold" text-anchor="middle" fill="#1D3B53">WELCOME TO</text><text x="60" y="66" font-size="11.5" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#142838">MAR DEL PLATA</text><text x="60" y="77" font-size="6.5" font-family="monospace" font-weight="bold" text-anchor="middle" fill="#1D3B53">ARGENTINA</text></svg>`
+            }
+        ];
+
+        // --- Audio Synthesizer (Web Audio API) ---
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        function playBeep(freq = 880, duration = 0.08) {
+            try {
+                ensureAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playShutterSound() {
+            try {
+                ensureAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.14);
+                gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.15);
+            } catch (e) {}
+        }
+
+        function triggerFlash() {
+            const flash = document.getElementById('flash-overlay');
+            flash.classList.remove('animate-flash');
+            void flash.offsetWidth;
+            flash.classList.add('animate-flash');
+            playShutterSound();
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(box._timer);
+            box._timer = setTimeout(hideToast, 4500);
+        }
+
+        function hideToast() {
+            document.getElementById('toast-box').classList.add('hidden');
+        }
+
+        // --- Camera Initialization & Live Controls ---
+        async function initCamera() {
+            const video = document.getElementById('webcam');
+            const placeholder = document.getElementById('camera-placeholder');
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: 'user' },
+                    audio: false
+                });
+                state.stream = stream;
+                video.srcObject = stream;
+                placeholder.classList.add('hidden');
+                startLiveFxLoop();
+            } catch (err) {
+                console.error('Camera Error:', err);
+                placeholder.classList.remove('hidden');
+                showToast('Optical lens denied. Please enable webcam access in your browser.');
+            }
+        }
+
+        function startLiveFxLoop() {
+            const video = document.getElementById('webcam');
+            const fxCanvas = document.getElementById('live-fx-canvas');
+            if (!fxCanvas || fxCanvas.dataset.running === 'true') return;
+            fxCanvas.dataset.running = 'true';
+
+            const renderLoop = () => {
+                const chosen = FILTERS.find(f => f.id === state.activeFilter);
+                if (chosen && chosen.weird && video.readyState >= 2) {
+                    fxCanvas.classList.remove('hidden');
+                    const w = 320;
+                    const h = 240;
+                    if (fxCanvas.width !== w) fxCanvas.width = w;
+                    if (fxCanvas.height !== h) fxCanvas.height = h;
+                    const ctx = fxCanvas.getContext('2d');
+
+                    ctx.save();
+                    if (state.mirrored) {
+                        ctx.translate(w, 0);
+                        ctx.scale(-1, 1);
+                    }
+                    const vw = video.videoWidth || w;
+                    const vh = video.videoHeight || h;
+                    const targetRatio = w / h;
+                    const videoRatio = vw / vh;
+                    let sx = 0, sy = 0, sWidth = vw, sHeight = vh;
+                    if (videoRatio > targetRatio) {
+                        sWidth = vh * targetRatio;
+                        sx = (vw - sWidth) / 2;
+                    } else {
+                        sHeight = vw / targetRatio;
+                        sy = (vh - sHeight) / 2;
+                    }
+                    ctx.drawImage(video, sx, sy, sWidth, sHeight, 0, 0, w, h);
+                    ctx.restore();
+
+                    applyPixelColorFilter(ctx, w, h, state.activeFilter);
+                } else {
+                    fxCanvas.classList.add('hidden');
+                }
+                requestAnimationFrame(renderLoop);
+            };
+            requestAnimationFrame(renderLoop);
+        }
+
+        function toggleMirror() {
+            state.mirrored = !state.mirrored;
+            const video = document.getElementById('webcam');
+            video.classList.toggle('-scale-x-100', state.mirrored);
+        }
+
+        function setTimer(sec) {
+            state.timerSeconds = sec;
+            document.querySelectorAll('.timer-btn').forEach(btn => {
+                const active = Number(btn.dataset.timer) === sec;
+                btn.className = active
+                    ? 'timer-btn py-2.5 px-3 rounded-xl text-xs font-pixel bg-[#1D4866] text-[#CFC2BA] border-2 border-[#C88A1E] flex items-center justify-center gap-2 transition cursor-pointer'
+                    : 'timer-btn py-2.5 px-3 rounded-xl text-xs font-pixel bg-[#1A1917] text-[#9B816E] border border-[#535D55] hover:text-[#CFC2BA] flex items-center justify-center gap-2 transition cursor-pointer';
+            });
+        }
+
+        function setCaptureMode(mode) {
+            if (state.isCapturing) return;
+            state.captureMode = mode;
+            state.realPhotos = [];
+            state.pixelPhotos = [];
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                const active = btn.dataset.mode === mode;
+                btn.className = active
+                    ? 'mode-btn py-2.5 px-2.5 rounded-xl text-[11px] font-pixel bg-[#1D4866] text-[#CFC2BA] border-2 border-[#C88A1E] flex items-center justify-center gap-1.5 transition cursor-pointer'
+                    : 'mode-btn py-2.5 px-2.5 rounded-xl text-[11px] font-pixel bg-[#1A1917] text-[#9B816E] border border-[#535D55] hover:text-[#CFC2BA] flex items-center justify-center gap-1.5 transition cursor-pointer';
+            });
+            const btnText = document.getElementById('capture-btn-text');
+            if (btnText) {
+                btnText.textContent = mode === 'eight8' ? 'ASSEMBLE 8 POSES' : 'ASSEMBLE 4 POSES';
+            }
+            renderLivePreviewGrid();
+        }
+
+        function selectFilter(filterId) {
+            state.activeFilter = filterId;
+            const video = document.getElementById('webcam');
+            FILTERS.forEach(f => video.classList.remove(f.css));
+            const chosen = FILTERS.find(f => f.id === filterId);
+            if (chosen) video.classList.add(chosen.css);
+            renderFilterButtons();
+        }
+
+        function renderFilterButtons() {
+            const container = document.getElementById('filter-buttons');
+            if (!container) return;
+            container.innerHTML = FILTERS.map(f => {
+                const active = f.id === state.activeFilter;
+                return `
+                    <button onclick="selectFilter('${f.id}')"
+                        class="px-3.5 py-2.5 rounded-xl text-[11px] font-pixel whitespace-nowrap transition cursor-pointer shrink-0 ${
+                            active
+                                ? 'bg-[#7D322B] text-[#CFC2BA] border-2 border-[#C88A1E] shadow-md'
+                                : 'bg-[#1A1917] text-[#9B816E] border border-[#535D55] hover:border-[#9B816E] hover:text-[#CFC2BA]'
+                        }">
+                        ${f.name.toUpperCase()}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderLivePreviewGrid() {
+            const grid = document.getElementById('live-slots-grid');
+            const earthNum = (state.userEarthCode || 'EARTH-616').replace('EARTH-', '');
+            const isEightMode = state.captureMode === 'eight8';
+            let html = '';
+            for (let i = 0; i < 4; i++) {
+                const leftIdx = isEightMode ? i * 2 : i;
+                const rightIdx = isEightMode ? i * 2 + 1 : i;
+                const leftSrc = state.realPhotos[leftIdx];
+                const rightSrc = isEightMode ? state.realPhotos[rightIdx] : state.pixelPhotos[i];
+                const leftLabel = isEightMode ? `POSE #${leftIdx + 1}` : `${earthNum} #${i + 1}`;
+                const rightLabel = isEightMode ? `POSE #${rightIdx + 1}` : `PUZZLE #${i + 1}`;
+
+                html += `
+                    <div class="aspect-[4/3] bg-[#1A1917] rounded-xl overflow-hidden border border-[#535D55]/60 flex items-center justify-center">
+                        ${leftSrc ? `<img src="${leftSrc}" class="w-full h-full object-cover">` : `<span class="text-[10px] font-pixel text-[#535D55]">${leftLabel}</span>`}
+                    </div>
+                    <div class="aspect-[4/3] bg-[#1A1917] rounded-xl overflow-hidden border border-[#535D55]/60 flex items-center justify-center">
+                        ${rightSrc ? `<img src="${rightSrc}" class="w-full h-full object-cover">` : `<span class="text-[10px] font-pixel text-[#535D55]">${rightLabel}</span>`}
+                    </div>
+                `;
+            }
+            grid.innerHTML = html;
+            const counterEl = document.getElementById('preview-counter');
+            const totalTarget = isEightMode ? 8 : 4;
+            if (counterEl) counterEl.textContent = `${state.realPhotos.length} / ${totalTarget}`;
+        }
+
+        // --- MediaPipe Hand-Gesture Shutter (0.75s Lock + 2s Pose Buffer at Start Only) ---
+        async function toggleGestureShutter() {
+            const btn = document.getElementById('btn-gesture-toggle');
+            const knob = document.getElementById('gesture-switch-knob');
+
+            if (state.gestureEnabled) {
+                state.gestureEnabled = false;
+                state.peaceHoldStart = null;
+                btn.className = 'relative w-12 h-6 rounded-full bg-[#3A3B48] border border-[#535D55] transition-colors cursor-pointer shrink-0';
+                knob.className = 'block w-4 h-4 rounded-full bg-[#9B816E] transform translate-x-1 transition-transform';
+                document.getElementById('gesture-progress-box').classList.add('hidden');
+                return;
+            }
+
+            showToast('Summoning Mystic Hand Sensor...');
+            try {
+                if (!state.gestureRecognizer) {
+                    if (!window.MediaPipeVision) {
+                        throw new Error('Vision module loading');
+                    }
+                    const { GestureRecognizer, FilesetResolver } = window.MediaPipeVision;
+                    const vision = await FilesetResolver.forVisionTasks(
+                        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm"
+                    );
+                    state.gestureRecognizer = await GestureRecognizer.createFromOptions(vision, {
+                        baseOptions: {
+                            modelAssetPath: "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task",
+                            delegate: "GPU"
+                        },
+                        runningMode: "VIDEO",
+                        numHands: 2
+                    });
+                }
+
+                state.gestureEnabled = true;
+                state.peaceHoldStart = null;
+                btn.className = 'relative w-12 h-6 rounded-full bg-[#7D322B] border border-[#C88A1E] transition-colors cursor-pointer shrink-0 peace-ready';
+                knob.className = 'block w-4 h-4 rounded-full bg-[#C88A1E] transform translate-x-6 transition-transform';
+                showToast('Sling Ring Trigger Active! Flash Middle Finger (🖕) to start — 2 sec pose buffer before snap.');
+                detectPeaceGestureLoop();
+            } catch (err) {
+                console.error(err);
+                showToast('Hand sensor unavailable on this browser. Use Assemble 4 Poses below.');
+            }
+        }
+
+        function isMiddleFingerGesture(landmarks) {
+            if (!landmarks || landmarks.length < 21) return false;
+            const wrist = landmarks[0];
+            const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+            // Middle finger extended well past its PIP joint
+            const middleExtended = dist(landmarks[12], wrist) > dist(landmarks[10], wrist) * 1.18;
+            // Index, ring, and pinky fingers folded down
+            const indexCurled = dist(landmarks[8], wrist) < dist(landmarks[6], wrist) * 1.08;
+            const ringCurled = dist(landmarks[16], wrist) < dist(landmarks[14], wrist) * 1.08;
+            const pinkyCurled = dist(landmarks[20], wrist) < dist(landmarks[18], wrist) * 1.08;
+
+            return middleExtended && indexCurled && ringCurled && pinkyCurled;
+        }
+
+        function detectPeaceGestureLoop() {
+            if (!state.gestureEnabled) return;
+            const video = document.getElementById('webcam');
+            const progressBox = document.getElementById('gesture-progress-box');
+            const ring = document.getElementById('gesture-ring');
+            const subLabel = document.getElementById('detected-gesture-sub');
+            const HOLD_DURATION_MS = 750; // Fast 0.75s detection lock
+
+            if (video.readyState >= 2 && !state.isCapturing && state.gestureRecognizer) {
+                const results = state.gestureRecognizer.recognizeForVideo(video, performance.now());
+                let gestureDetected = false;
+
+                if (results.landmarks && results.landmarks.length > 0) {
+                    for (const handLandmarks of results.landmarks) {
+                        if (isMiddleFingerGesture(handLandmarks)) {
+                            gestureDetected = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (gestureDetected) {
+                    if (!state.peaceHoldStart) {
+                        state.peaceHoldStart = performance.now();
+                    }
+                    const elapsed = performance.now() - state.peaceHoldStart;
+                    const remaining = Math.max(0, (HOLD_DURATION_MS - elapsed) / 1000);
+                    progressBox.classList.remove('hidden');
+                    const pct = Math.min(1, elapsed / HOLD_DURATION_MS);
+                    ring.style.strokeDashoffset = 94.2 * (1 - pct);
+                    if (subLabel) {
+                        subLabel.textContent = `Triggering in ${remaining.toFixed(1)}s...`;
+                    }
+
+                    if (elapsed >= HOLD_DURATION_MS) {
+                        state.peaceHoldStart = null;
+                        progressBox.classList.add('hidden');
+                        startPhotoSession(true);
+                    }
+                } else {
+                    state.peaceHoldStart = null;
+                    ring.style.strokeDashoffset = 94.2;
+                    progressBox.classList.add('hidden');
+                }
+            }
+
+            if (state.gestureEnabled) {
+                requestAnimationFrame(detectPeaceGestureLoop);
+            }
+        }
+
+        // --- Capture 4 or 8 Poses Session ---
+        async function startPhotoSession(fromGestureTrigger = false) {
+            if (state.isCapturing) return;
+            if (!state.stream) {
+                showToast('Please activate your camera lens first.');
+                return;
+            }
+
+            const isEightMode = state.captureMode === 'eight8';
+            const totalPoses = isEightMode ? 8 : 4;
+
+            state.isCapturing = true;
+            state.realPhotos = [];
+            state.pixelPhotos = [];
+            renderLivePreviewGrid();
+
+            const btn = document.getElementById('btn-capture');
+            const btnText = document.getElementById('capture-btn-text');
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+
+            for (let pose = 0; pose < totalPoses; pose++) {
+                btnText.textContent = `CAPTURING POSE ${pose + 1}/${totalPoses}...`;
+
+                if (fromGestureTrigger) {
+                    if (pose === 0) {
+                        // 2-second grace countdown after Middle Finger detection so you can drop your hand & pose!
+                        await runCountdown(2, 1, totalPoses);
+                    } else {
+                        // Rapid consecutive snaps (jepret-jepret) with brief 0.85s beat between poses
+                        await new Promise(r => setTimeout(r, 850));
+                        triggerFlash();
+                    }
+                } else {
+                    await runCountdown(state.timerSeconds, pose + 1, totalPoses);
+                }
+
+                const realImgData = captureSingleFrame();
+                state.realPhotos.push(realImgData);
+
+                if (!isEightMode) {
+                    const pixelImgData = await generateSanctumPixelStars(realImgData, pose + 1);
+                    state.pixelPhotos.push(pixelImgData);
+                }
+
+                renderLivePreviewGrid();
+            }
+
+            state.isCapturing = false;
+            btn.disabled = false;
+            btn.classList.remove('opacity-60');
+            btnText.textContent = isEightMode ? 'ASSEMBLE 8 POSES' : 'ASSEMBLE 4 POSES';
+
+            setTimeout(() => openCustomizerView(), 450);
+        }
+
+        function runCountdown(seconds, poseNum, totalPoses = 4) {
+            return new Promise(resolve => {
+                const overlay = document.getElementById('countdown-overlay');
+                const numEl = document.getElementById('countdown-number');
+                const labelEl = document.getElementById('countdown-pose-label');
+
+                let count = seconds;
+                labelEl.textContent = `POSE ${poseNum} OF ${totalPoses}`;
+                numEl.textContent = count;
+                overlay.classList.remove('hidden');
+                playBeep(720, 0.08);
+
+                const interval = setInterval(() => {
+                    count--;
+                    if (count > 0) {
+                        numEl.textContent = count;
+                        playBeep(720, 0.08);
+                    } else {
+                        clearInterval(interval);
+                        overlay.classList.add('hidden');
+                        triggerFlash();
+                        resolve();
+                    }
+                }, 1000);
+            });
+        }
+
+        // --- Cross-Browser Pixel Filter & Weird Lens Processor (Works on iPhone, iPad & Desktop) ---
+        function applyPixelColorFilter(ctx, w, h, filterId) {
+            if (!filterId || filterId === 'normal') return;
+            const srcData = ctx.getImageData(0, 0, w, h);
+            const s = srcData.data;
+            const outData = ctx.createImageData(w, h);
+            const d = outData.data;
+
+            const clamp = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
+            const applyContrast = (v, c) => ((v / 255 - 0.5) * c + 0.5) * 255;
+
+            if (filterId === 'mirror') {
+                // Mirror Dimension: 4-way kaleidoscope symmetry
+                const halfW = w >> 1;
+                const halfH = h >> 1;
+                for (let y = 0; y < h; y++) {
+                    const sy = y < halfH ? y : (h - 1 - y);
+                    for (let x = 0; x < w; x++) {
+                        const sx = x < halfW ? x : (w - 1 - x);
+                        const si = (sy * w + sx) * 4;
+                        const di = (y * w + x) * 4;
+                        d[di]     = clamp(s[si] * 1.05);
+                        d[di + 1] = clamp(s[si + 1] * 0.96);
+                        d[di + 2] = clamp(s[si + 2] * 1.14 + 10);
+                        d[di + 3] = 255;
+                    }
+                }
+                ctx.putImageData(outData, 0, 0);
+                return;
+            }
+
+            if (filterId === 'fisheye') {
+                // Quantum Fisheye: Wide-angle 0.5x spherical bulge distortion
+                const cx = w * 0.5;
+                const cy = h * 0.5;
+                const maxR = Math.hypot(cx, cy);
+                for (let y = 0; y < h; y++) {
+                    const dy = (y - cy) / maxR;
+                    for (let x = 0; x < w; x++) {
+                        const dx = (x - cx) / maxR;
+                        const r = Math.hypot(dx, dy);
+                        const factor = Math.pow(r, 0.58);
+                        const angle = Math.atan2(dy, dx);
+                        const sx = clamp(Math.round(cx + Math.cos(angle) * factor * maxR * 0.88)) | 0;
+                        const sy = clamp(Math.round(cy + Math.sin(angle) * factor * maxR * 0.88)) | 0;
+                        const safeX = sx >= w ? w - 1 : sx;
+                        const safeY = sy >= h ? h - 1 : sy;
+                        const si = (safeY * w + safeX) * 4;
+                        const di = (y * w + x) * 4;
+                        d[di]     = s[si];
+                        d[di + 1] = s[si + 1];
+                        d[di + 2] = s[si + 2];
+                        d[di + 3] = 255;
+                    }
+                }
+                ctx.putImageData(outData, 0, 0);
+                return;
+            }
+
+            if (filterId === 'comic') {
+                // Multiverse Comic: Posterized pop-art colors + ink edge outlines + halftone dots
+                for (let y = 0; y < h; y++) {
+                    for (let x = 0; x < w; x++) {
+                        const idx = (y * w + x) * 4;
+                        const r = s[idx], g = s[idx + 1], b = s[idx + 2];
+                        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+                        // Edge detection with right & bottom neighbors
+                        const rx = x + 1 < w ? x + 1 : x;
+                        const by = y + 1 < h ? y + 1 : y;
+                        const rIdx = (y * w + rx) * 4;
+                        const bIdx = (by * w + x) * 4;
+                        const lumR = 0.299 * s[rIdx] + 0.587 * s[rIdx + 1] + 0.114 * s[rIdx + 2];
+                        const lumB = 0.299 * s[bIdx] + 0.587 * s[bIdx + 1] + 0.114 * s[bIdx + 2];
+                        const edge = Math.abs(lum - lumR) + Math.abs(lum - lumB);
+
+                        if (edge > 26) {
+                            // Bold black comic ink line
+                            d[idx] = 20;
+                            d[idx + 1] = 18;
+                            d[idx + 2] = 24;
+                        } else {
+                            // Quantize into vibrant comic book ink levels + halftone dots
+                            const q = (v) => Math.round(v / 64) * 64;
+                            const dot = ((x % 4 === 0) && (y % 4 === 0) && lum < 170) ? -32 : 12;
+                            d[idx]     = clamp(q(r) + dot + 14);
+                            d[idx + 1] = clamp(q(g) + dot + 6);
+                            d[idx + 2] = clamp(q(b) + dot + 18);
+                        }
+                        d[idx + 3] = 255;
+                    }
+                }
+                ctx.putImageData(outData, 0, 0);
+                return;
+            }
+
+            if (filterId === 'glitch') {
+                // Temporal Glitch: RGB chromatic aberration split + horizontal slice tear + scanlines
+                const shift = Math.max(4, Math.round(w * 0.022));
+                for (let y = 0; y < h; y++) {
+                    const bandShift = (Math.floor(y / 18) % 5 === 2) ? shift * 2 : ((Math.floor(y / 29) % 4 === 1) ? -shift : 0);
+                    const scanline = (y % 3 === 0) ? 0.78 : 1.04;
+                    for (let x = 0; x < w; x++) {
+                        const rx = Math.min(w - 1, Math.max(0, x + shift + bandShift));
+                        const gx = Math.min(w - 1, Math.max(0, x + bandShift));
+                        const bx = Math.min(w - 1, Math.max(0, x - shift + bandShift));
+                        const di = (y * w + x) * 4;
+                        d[di]     = clamp(s[(y * w + rx) * 4] * scanline);
+                        d[di + 1] = clamp(s[(y * w + gx) * 4 + 1] * scanline);
+                        d[di + 2] = clamp(s[(y * w + bx) * 4 + 2] * scanline);
+                        d[di + 3] = 255;
+                    }
+                }
+                ctx.putImageData(outData, 0, 0);
+                return;
+            }
+
+            for (let i = 0; i < s.length; i += 4) {
+                let r = s[i];
+                let g = s[i + 1];
+                let b = s[i + 2];
+
+                if (filterId === 'noir') {
+                    // Shadow Noir: grayscale(1) contrast(1.32) brightness(0.98)
+                    let gray = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                    gray = applyContrast(gray, 1.32) * 0.98;
+                    r = g = b = gray;
+                } else if (filterId === 'blush') {
+                    // Starlight Blush: rosy cheek glow & soft dreamy warmth
+                    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                    r = applyContrast(lum + (r - lum) * 1.18, 0.96) * 1.07 + 12;
+                    g = applyContrast(lum + (g - lum) * 1.12, 0.96) * 1.03 + 4;
+                    b = applyContrast(lum + (b - lum) * 1.14, 0.96) * 1.04 + 8;
+                } else if (filterId === 'kamar') {
+                    // Kamar-Taj Sun: warm golden temple sun
+                    const sr = r * 0.393 + g * 0.769 + b * 0.189;
+                    const sg = r * 0.349 + g * 0.686 + b * 0.168;
+                    const sb = r * 0.272 + g * 0.534 + b * 0.131;
+                    r = r * 0.72 + sr * 0.28;
+                    g = g * 0.72 + sg * 0.28;
+                    b = b * 0.72 + sb * 0.28;
+
+                    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                    r = applyContrast(lum + (r - lum) * 1.22, 1.08) * 1.04;
+                    g = applyContrast(lum + (g - lum) * 1.22, 1.08) * 1.04;
+                    b = applyContrast(lum + (b - lum) * 1.22, 1.08) * 1.04;
+                } else if (filterId === 'astral') {
+                    // Astral Plane: cool violet-indigo shift
+                    const nr = r * 0.96 + g * 0.07 - b * 0.03;
+                    const ng = -r * 0.04 + g * 0.98 + b * 0.06;
+                    const nb = r * 0.08 - g * 0.05 + b * 0.99;
+                    const lum = 0.2126 * nr + 0.7152 * ng + 0.0722 * nb;
+                    r = applyContrast(lum + (nr - lum) * 1.15, 1.16) * 1.03;
+                    g = applyContrast(lum + (ng - lum) * 1.15, 1.16) * 1.03;
+                    b = applyContrast(lum + (nb - lum) * 1.15, 1.16) * 1.03;
+                } else if (filterId === 'velvet') {
+                    // Cloak Velvet: deep crimson-mahogany richness
+                    const sr = r * 0.393 + g * 0.769 + b * 0.189;
+                    const sg = r * 0.349 + g * 0.686 + b * 0.168;
+                    const sb = r * 0.272 + g * 0.534 + b * 0.131;
+                    r = r * 0.68 + sr * 0.32;
+                    g = g * 0.68 + sg * 0.32;
+                    b = b * 0.68 + sb * 0.32;
+
+                    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                    r = applyContrast(lum + (r - lum) * 1.28, 1.18) * 0.95;
+                    g = applyContrast(lum + (g - lum) * 1.28, 1.18) * 0.95;
+                    b = applyContrast(lum + (b - lum) * 1.28, 1.18) * 0.95;
+                }
+
+                d[i]     = clamp(Math.round(r));
+                d[i + 1] = clamp(Math.round(g));
+                d[i + 2] = clamp(Math.round(b));
+                d[i + 3] = 255;
+            }
+
+            ctx.putImageData(outData, 0, 0);
+        }
+
+        function captureSingleFrame() {
+            const video = document.getElementById('webcam');
+            const w = 640;
+            const h = 480;
+            const captureCanvas = document.createElement('canvas');
+            captureCanvas.width = w;
+            captureCanvas.height = h;
+            const ctx = captureCanvas.getContext('2d');
+
+            ctx.save();
+            if (state.mirrored) {
+                ctx.translate(w, 0);
+                ctx.scale(-1, 1);
+            }
+
+            const vw = video.videoWidth || w;
+            const vh = video.videoHeight || h;
+            const targetRatio = w / h;
+            const videoRatio = vw / vh;
+            let sx = 0, sy = 0, sWidth = vw, sHeight = vh;
+
+            if (videoRatio > targetRatio) {
+                sWidth = vh * targetRatio;
+                sx = (vw - sWidth) / 2;
+            } else {
+                sHeight = vw / targetRatio;
+                sy = (vh - sHeight) / 2;
+            }
+
+            ctx.drawImage(video, sx, sy, sWidth, sHeight, 0, 0, w, h);
+            ctx.restore();
+
+            // Apply pixel-level filter so iOS/iPadOS Safari renders every filter accurately
+            applyPixelColorFilter(ctx, w, h, state.activeFilter);
+
+            return captureCanvas.toDataURL('image/png');
+        }
+
+        // --- Right Column: Jigsaw Puzzle Art Renderer (Matching Reference Collage) ---
+        function traceSinglePuzzlePiece(ctx, x, y, pw, ph, topTab, rightTab, bottomTab, leftTab) {
+            const tabW = pw * 0.22;
+            const tabH = ph * 0.22;
+            const neckW = pw * 0.11;
+            const neckH = ph * 0.11;
+
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+
+            // Top Edge
+            if (topTab === 0) {
+                ctx.lineTo(x + pw, y);
+            } else {
+                const s = topTab; // -1 = outward up, 1 = inward down
+                ctx.lineTo(x + pw * 0.38, y);
+                ctx.bezierCurveTo(x + pw * 0.42, y + s * neckH * 0.4, x + pw * 0.30, y + s * tabH, x + pw * 0.50, y + s * tabH);
+                ctx.bezierCurveTo(x + pw * 0.70, y + s * tabH, x + pw * 0.58, y + s * neckH * 0.4, x + pw * 0.62, y);
+                ctx.lineTo(x + pw, y);
+            }
+
+            // Right Edge
+            if (rightTab === 0) {
+                ctx.lineTo(x + pw, y + ph);
+            } else {
+                const s = rightTab; // 1 = outward right, -1 = inward left
+                ctx.lineTo(x + pw, y + ph * 0.38);
+                ctx.bezierCurveTo(x + pw + s * neckW * 0.4, y + ph * 0.42, x + pw + s * tabW, y + ph * 0.30, x + pw + s * tabW, y + ph * 0.50);
+                ctx.bezierCurveTo(x + pw + s * tabW, y + ph * 0.70, x + pw + s * neckW * 0.4, y + ph * 0.58, x + pw, y + ph * 0.62);
+                ctx.lineTo(x + pw, y + ph);
+            }
+
+            // Bottom Edge (Right to Left)
+            if (bottomTab === 0) {
+                ctx.lineTo(x, y + ph);
+            } else {
+                const s = bottomTab; // 1 = outward down, -1 = inward up
+                ctx.lineTo(x + pw * 0.62, y + ph);
+                ctx.bezierCurveTo(x + pw * 0.58, y + ph + s * neckH * 0.4, x + pw * 0.70, y + ph + s * tabH, x + pw * 0.50, y + ph + s * tabH);
+                ctx.bezierCurveTo(x + pw * 0.30, y + ph + s * tabH, x + pw * 0.42, y + ph + s * neckH * 0.4, x + pw * 0.38, y + ph);
+                ctx.lineTo(x, y + ph);
+            }
+
+            // Left Edge (Bottom to Top)
+            if (leftTab === 0) {
+                ctx.lineTo(x, y);
+            } else {
+                const s = leftTab; // -1 = outward left, 1 = inward right
+                ctx.lineTo(x, y + ph * 0.62);
+                ctx.bezierCurveTo(x + s * neckW * 0.4, y + ph * 0.58, x + s * tabW, y + ph * 0.70, x + s * tabW, y + ph * 0.50);
+                ctx.bezierCurveTo(x + s * tabW, y + ph * 0.30, x + s * neckW * 0.4, y + ph * 0.42, x, y + ph * 0.38);
+                ctx.lineTo(x, y);
+            }
+
+            ctx.closePath();
+        }
+
+        function drawPopArtTilePattern(ctx, styleIdx, x, y, pw, ph, rand) {
+            const padX = x - pw * 0.3;
+            const padY = y - ph * 0.3;
+            const padW = pw * 1.6;
+            const padH = ph * 1.6;
+
+            if (styleIdx === 0) {
+                // Mondrian Primary Color Blocks (Blue, Crimson, Yellow, Lime, Black)
+                const palette = ['#1D4ED8', '#DC2626', '#FACC15', '#65A30D', '#18181B', '#F8FAFC', '#FB923C'];
+                const subCols = 4, subRows = 3;
+                const sw = padW / subCols, sh = padH / subRows;
+                for (let r = 0; r < subRows; r++) {
+                    for (let c = 0; c < subCols; c++) {
+                        ctx.fillStyle = palette[(r * 3 + c + Math.floor(rand() * 4)) % palette.length];
+                        ctx.fillRect(padX + c * sw, padY + r * sh, sw + 1, sh + 1);
+                        ctx.strokeStyle = '#18181B';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(padX + c * sw, padY + r * sh, sw, sh);
+                    }
+                }
+            } else if (styleIdx === 1) {
+                // Stylized Yellow Pop-Art Eye Tile (Matching Reference)
+                ctx.fillStyle = '#FACC15';
+                ctx.fillRect(padX, padY, padW, padH);
+                const cx = x + pw * 0.52;
+                const cy = y + ph * 0.52;
+                ctx.strokeStyle = '#18181B';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(cx - pw * 0.42, cy - ph * 0.14);
+                ctx.quadraticCurveTo(cx, cy - ph * 0.34, cx + pw * 0.42, cy - ph * 0.10);
+                ctx.stroke();
+                ctx.fillStyle = '#18181B';
+                ctx.beginPath();
+                ctx.arc(cx, cy + ph * 0.04, Math.min(pw, ph) * 0.24, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#FEF08A';
+                ctx.beginPath();
+                ctx.arc(cx - pw * 0.08, cy - ph * 0.03, Math.min(pw, ph) * 0.06, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (styleIdx === 2) {
+                // Concentric Blue Ripple Circles Tile
+                ctx.fillStyle = '#E0F2FE';
+                ctx.fillRect(padX, padY, padW, padH);
+                const blues = ['#1E3A8A', '#2563EB', '#60A5FA', '#93C5FD'];
+                for (let k = 0; k < 5; k++) {
+                    const rx = padX + (0.2 + k * 0.18) * padW;
+                    const ry = padY + (0.25 + (k % 2) * 0.45) * padH;
+                    for (let ring = 4; ring >= 1; ring--) {
+                        ctx.beginPath();
+                        ctx.arc(rx, ry, ring * 8, 0, Math.PI * 2);
+                        ctx.fillStyle = blues[(ring + k) % blues.length];
+                        ctx.fill();
+                    }
+                }
+            } else if (styleIdx === 3) {
+                // Warm Watercolor Floral Blossom Tile
+                ctx.fillStyle = '#FFF7ED';
+                ctx.fillRect(padX, padY, padW, padH);
+                const cx = x + pw * 0.5, cy = y + ph * 0.5;
+                const petalCols = ['#F43F5E', '#FB7185', '#FBBF24', '#FB923C', '#FDA4AF'];
+                for (let p = 0; p < 8; p++) {
+                    const a = (p / 8) * Math.PI * 2;
+                    ctx.fillStyle = petalCols[p % petalCols.length];
+                    ctx.beginPath();
+                    ctx.ellipse(cx + Math.cos(a) * pw * 0.24, cy + Math.sin(a) * ph * 0.24, pw * 0.24, ph * 0.15, a, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.fillStyle = '#991B1B';
+                ctx.beginPath();
+                ctx.arc(cx, cy, Math.min(pw, ph) * 0.11, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (styleIdx === 4) {
+                // Mini Mosaic Checkered Patchwork Tile
+                const tones = ['#0284C7', '#10B981', '#F59E0B', '#E11D48', '#FEF3C7', '#1E293B', '#A3E635'];
+                const gCols = 5, gRows = 4;
+                const gw = padW / gCols, gh = padH / gRows;
+                for (let r = 0; r < gRows; r++) {
+                    for (let c = 0; c < gCols; c++) {
+                        ctx.fillStyle = tones[(r * 5 + c * 2 + Math.floor(rand() * 3)) % tones.length];
+                        ctx.fillRect(padX + c * gw, padY + r * gh, gw + 0.5, gh + 0.5);
+                    }
+                }
+            } else {
+                // Marbled Terracotta & Turquoise Swirl Tile
+                ctx.fillStyle = '#F5EBE0';
+                ctx.fillRect(padX, padY, padW, padH);
+                const swirls = ['#C2410C', '#0D9488', '#D97706', '#7C2D12', '#38BDF8'];
+                const cx = x + pw * 0.45, cy = y + ph * 0.55;
+                for (let s = 7; s >= 1; s--) {
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, s * 9, s * 6.5, 0.4, 0, Math.PI * 2);
+                    ctx.strokeStyle = swirls[s % swirls.length];
+                    ctx.lineWidth = 4.5;
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function generateSanctumPixelStars(realDataUrl, poseSeed = 1) {
+            return new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    const w = 640;
+                    const h = 480;
+                    const c = document.createElement('canvas');
+                    c.width = w;
+                    c.height = h;
+                    const ctx = c.getContext('2d');
+
+                    // Deterministic PRNG per pose
+                    let seed = poseSeed * 6151 + 42013;
+                    const rand = () => {
+                        seed = (seed * 16807) % 2147483647;
+                        return (seed - 1) / 2147483646;
+                    };
+
+                    // 1. Draw Editorial Vintage Film Portrait Base (Warm Sage-Sepia Contrast)
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    // Subtle cool-olive shadow & warm ivory paper tone grade (cross-browser pixel math)
+                    const baseData = ctx.getImageData(0, 0, w, h);
+                    const d = baseData.data;
+                    const weaveStrength = state.crtIntensity === 'subtle' ? 8 : (state.crtIntensity === 'heavy' ? 22 : 14);
+
+                    for (let y = 0; y < h; y++) {
+                        for (let x = 0; x < w; x++) {
+                            const idx = (y * w + x) * 4;
+                            let r = d[idx];
+                            let g = d[idx + 1];
+                            let b = d[idx + 2];
+
+                            // Apply vintage sage-sepia editorial grade directly on pixels (iOS Safari compatible)
+                            const sr = r * 0.393 + g * 0.769 + b * 0.189;
+                            const sg = r * 0.349 + g * 0.686 + b * 0.168;
+                            const sb = r * 0.272 + g * 0.534 + b * 0.131;
+                            r = r * 0.82 + sr * 0.18;
+                            g = g * 0.82 + sg * 0.18;
+                            b = b * 0.82 + sb * 0.18;
+
+                            const lumGray = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                            r = ((lumGray + (r - lumGray) * 0.76) / 255 - 0.5) * 1.16 * 255 + 127.5;
+                            g = ((lumGray + (g - lumGray) * 0.76) / 255 - 0.5) * 1.16 * 255 + 127.5;
+                            b = ((lumGray + (b - lumGray) * 0.76) / 255 - 0.5) * 1.16 * 255 + 127.5;
+
+                            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                            // Deepen shadows with muted forest-charcoal & brighten highlights to warm linen
+                            if (lum < 0.35) {
+                                r = r * 0.86 + 8;
+                                g = g * 0.94 + 14;
+                                b = b * 0.88 + 10;
+                            } else if (lum > 0.72) {
+                                r = r * 0.96 + 10;
+                                g = g * 0.97 + 10;
+                                b = b * 0.92 + 6;
+                            }
+
+                            // Fine linen canvas cross-weave texture
+                            const weave = (((x % 3 === 0) ? 1 : -0.5) + ((y % 3 === 0) ? 1 : -0.5)) * weaveStrength;
+                            d[idx]     = Math.min(255, Math.max(0, Math.round(r + weave)));
+                            d[idx + 1] = Math.min(255, Math.max(0, Math.round(g + weave)));
+                            d[idx + 2] = Math.min(255, Math.max(0, Math.round(b + weave)));
+                        }
+                    }
+                    ctx.putImageData(baseData, 0, 0);
+
+                    // 2. Build Interlocking Jigsaw Grid (8 Columns × 6 Rows)
+                    const cols = 8;
+                    const rows = 6;
+                    const pw = w / cols;
+                    const ph = h / rows;
+
+                    // Precompute consistent interlocking tab directions (-1 or 1)
+                    const hTabs = Array.from({ length: rows + 1 }, (_, r) =>
+                        Array.from({ length: cols }, () => (r === 0 || r === rows) ? 0 : (rand() > 0.5 ? 1 : -1))
+                    );
+                    const vTabs = Array.from({ length: rows }, () =>
+                        Array.from({ length: cols + 1 }, (_, col) => (col === 0 || col === cols) ? 0 : (rand() > 0.5 ? 1 : -1))
+                    );
+
+                    // 3. Select Scattered Pop-Art Puzzle Tiles (Matching Reference Composition)
+                    const popSlots = [
+                        { r: 1, c: 1, style: 0 }, // Upper-left Mondrian block cluster
+                        { r: 1, c: 2, style: 0 },
+                        { r: 1, c: 4, style: 4 }, // Forehead mosaic tile
+                        { r: 2, c: 2, style: 1 }, // Yellow pop-eye piece over eye
+                        { r: 1, c: 6, style: 2 }, // Upper-right concentric blue ripples
+                        { r: 3, c: 5, style: 4 }, // Cheek checkered mosaic
+                        { r: 4, c: 3, style: 3 }, // Mouth floral watercolor piece
+                        { r: 4, c: 5, style: 5 }, // Lower-right marbled swirl piece
+                        { r: 0, c: 6, style: 0 }  // Top-right accent tile
+                    ];
+
+                    const activeCount = state.starDensity === 'low' ? 4 : (state.starDensity === 'high' ? 9 : 7);
+                    const chosenTiles = popSlots.slice(0, activeCount);
+
+                    chosenTiles.forEach(tile => {
+                        const { r, c: col, style } = tile;
+                        const px = col * pw;
+                        const py = r * ph;
+                        const topT = hTabs[r][col];
+                        const rightT = vTabs[r][col + 1];
+                        const botT = hTabs[r + 1][col];
+                        const leftT = vTabs[r][col];
+
+                        ctx.save();
+                        traceSinglePuzzlePiece(ctx, px, py, pw, ph, topT, rightT, botT, leftT);
+                        ctx.clip();
+                        drawPopArtTilePattern(ctx, style, px, py, pw, ph, rand);
+                        ctx.restore();
+                    });
+
+                    // 4. Draw Embossed Jigsaw Cut Seams Across Entire Portrait
+                    const cutAlpha = state.crtIntensity === 'subtle' ? 0.34 : (state.crtIntensity === 'heavy' ? 0.68 : 0.52);
+
+                    for (let r = 0; r < rows; r++) {
+                        for (let col = 0; col < cols; col++) {
+                            const px = col * pw;
+                            const py = r * ph;
+                            const topT = hTabs[r][col];
+                            const rightT = vTabs[r][col + 1];
+                            const botT = hTabs[r + 1][col];
+                            const leftT = vTabs[r][col];
+
+                            // Light bevel highlight offset (+1px)
+                            ctx.save();
+                            ctx.translate(1, 1);
+                            traceSinglePuzzlePiece(ctx, px, py, pw, ph, topT, rightT, botT, leftT);
+                            ctx.strokeStyle = `rgba(255, 255, 250, ${cutAlpha * 0.65})`;
+                            ctx.lineWidth = 1.25;
+                            ctx.stroke();
+                            ctx.restore();
+
+                            // Dark physical die-cut groove
+                            ctx.save();
+                            traceSinglePuzzlePiece(ctx, px, py, pw, ph, topT, rightT, botT, leftT);
+                            ctx.strokeStyle = `rgba(24, 28, 24, ${cutAlpha})`;
+                            ctx.lineWidth = 1.45;
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+                    }
+
+                    resolve(c.toDataURL('image/png'));
+                };
+                img.src = realDataUrl;
+            });
+        }
+
+        // --- Customizer & Dual Strip Renderer ---
+        function openCustomizerView() {
+            document.getElementById('booth-view').classList.add('hidden');
+            const resView = document.getElementById('result-view');
+            resView.classList.remove('hidden');
+            resView.classList.add('flex');
+
+            const puzzleWrapper = document.getElementById('puzzle-controls-wrapper');
+            if (puzzleWrapper) {
+                puzzleWrapper.classList.toggle('hidden', state.captureMode === 'eight8');
+            }
+
+            renderFrameOptions();
+            initDoodlePad();
+            updateStripBase();
+        }
+
+        function retakePhotos() {
+            state.realPhotos = [];
+            state.pixelPhotos = [];
+            state.doodleHistory = [];
+            state.actionStack = [];
+            state.activeStickers = [];
+            document.getElementById('interactive-stickers-layer').innerHTML = '';
+
+            assignUserEarth(true);
+            renderLivePreviewGrid();
+
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('flex');
+            document.getElementById('booth-view').classList.remove('hidden');
+        }
+
+        async function setStarDensity(level) {
+            state.starDensity = level;
+            document.querySelectorAll('.star-density-btn').forEach(btn => {
+                const active = btn.dataset.stars === level;
+                btn.className = active
+                    ? 'star-density-btn py-2 px-3 rounded-xl border-2 border-[#C88A1E] bg-[#1D4866] text-[#CFC2BA] text-xs font-pixel transition cursor-pointer'
+                    : 'star-density-btn py-2 px-3 rounded-xl border border-[#535D55] bg-[#1A1917] text-xs font-pixel text-[#9B816E] hover:border-[#9B816E] hover:text-[#CFC2BA] transition cursor-pointer';
+            });
+            await regeneratePixelColumn();
+        }
+
+        async function setCrtIntensity(level) {
+            state.crtIntensity = level;
+            document.querySelectorAll('.crt-btn').forEach(btn => {
+                const active = btn.dataset.crt === level;
+                btn.className = active
+                    ? 'crt-btn py-2 px-3 rounded-xl border-2 border-[#C88A1E] bg-[#1D4866] text-[#CFC2BA] text-xs font-pixel transition cursor-pointer'
+                    : 'crt-btn py-2 px-3 rounded-xl border border-[#535D55] bg-[#1A1917] text-xs font-pixel text-[#9B816E] hover:border-[#9B816E] hover:text-[#CFC2BA] transition cursor-pointer';
+            });
+            await regeneratePixelColumn();
+        }
+
+        async function regeneratePixelColumn() {
+            if (state.realPhotos.length === 0) return;
+            const updated = [];
+            for (let i = 0; i < state.realPhotos.length; i++) {
+                updated.push(await generateSanctumPixelStars(state.realPhotos[i], i + 1));
+            }
+            state.pixelPhotos = updated;
+            updateStripBase();
+        }
+
+        function renderFrameOptions() {
+            const container = document.getElementById('frame-options');
+            container.innerHTML = FRAMES.map(f => {
+                let swatch = `background: ${f.bg};`;
+                if (f.type === 'split') {
+                    swatch = `background: linear-gradient(90deg, ${f.left} 50%, ${f.right} 50%);`;
+                } else if (f.type === 'pattern') {
+                    if (f.pattern === 'polkadot') {
+                        swatch = `background: radial-gradient(circle, ${f.accent} 2.4px, transparent 2.4px), ${f.bg}; background-size: 8px 8px;`;
+                    } else if (f.pattern === 'stripes') {
+                        swatch = `background: repeating-linear-gradient(90deg, ${f.accent} 0px, ${f.accent} 3px, ${f.bg} 3px, ${f.bg} 6px);`;
+                    } else if (f.pattern === 'checker') {
+                        swatch = `background-color: ${f.bg}; background-image: linear-gradient(45deg, ${f.accent} 25%, transparent 25%), linear-gradient(-45deg, ${f.accent} 25%, transparent 25%), linear-gradient(45deg, transparent 75%, ${f.accent} 75%), linear-gradient(-45deg, transparent 75%, ${f.accent} 75%); background-size: 8px 8px; background-position: 0 0, 0 4px, 4px -4px, -4px 0;`;
+                    } else if (f.pattern === 'stars') {
+                        swatch = `background: radial-gradient(circle at 30% 35%, ${f.accent} 2px, transparent 2.2px), radial-gradient(circle at 72% 68%, #FFFFFF 1.6px, transparent 1.8px), ${f.bg};`;
+                    }
+                }
+                const active = f.id === state.frameId;
+                return `
+                    <button onclick="selectFrame('${f.id}')"
+                        class="p-2 rounded-xl border text-left flex items-center gap-2 transition cursor-pointer ${
+                            active
+                                ? 'border-2 border-[#C88A1E] bg-[#1D4866] text-[#CFC2BA]'
+                                : 'border-[#535D55] bg-[#1A1917] text-[#9B816E] hover:border-[#9B816E] hover:text-[#CFC2BA]'
+                        }">
+                        <span class="w-5 h-5 rounded shrink-0 border border-[#535D55]" style="${swatch}"></span>
+                        <span class="text-[10px] font-pixel truncate">${f.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectFrame(id) {
+            state.frameId = id;
+            renderFrameOptions();
+            updateStripBase();
+        }
+
+        function drawStripPatternBackground(ctx, frame, totalW, totalH) {
+            ctx.fillStyle = frame.bg;
+            ctx.fillRect(0, 0, totalW, totalH);
+
+            if (frame.pattern === 'polkadot') {
+                // Classic staggered Polkadot pattern
+                const spacingX = 32;
+                const spacingY = 28;
+                ctx.fillStyle = frame.accent;
+                for (let row = 0; row * spacingY < totalH + spacingY; row++) {
+                    const offsetX = (row % 2 === 1) ? spacingX / 2 : 0;
+                    for (let col = 0; col * spacingX < totalW + spacingX; col++) {
+                        ctx.beginPath();
+                        ctx.arc(col * spacingX + offsetX, row * spacingY + 12, 6.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            } else if (frame.pattern === 'stripes') {
+                // Crisp Vertical Stripes pattern
+                const stripeW = 14;
+                ctx.fillStyle = frame.accent;
+                for (let x = 0; x < totalW; x += stripeW * 2) {
+                    ctx.fillRect(x, 0, stripeW, totalH);
+                }
+            } else if (frame.pattern === 'checker') {
+                // Crisp Two-Tone Checkered Grid
+                const tileSize = 24;
+                ctx.fillStyle = frame.accent;
+                for (let y = 0; y < totalH; y += tileSize) {
+                    for (let x = 0; x < totalW; x += tileSize) {
+                        if (((x / tileSize) + (y / tileSize)) % 2 === 0) {
+                            ctx.fillRect(x, y, tileSize, tileSize);
+                        }
+                    }
+                }
+            } else if (frame.pattern === 'stars') {
+                // Cosmic Sparkles & 4-Point Stars on Deep Night Sky
+                let seed = 91823;
+                const rand = () => {
+                    seed = (seed * 16807) % 2147483647;
+                    return (seed - 1) / 2147483646;
+                };
+                for (let i = 0; i < 85; i++) {
+                    const sx = rand() * totalW;
+                    const sy = rand() * totalH;
+                    const size = 3 + rand() * 5.5;
+                    ctx.fillStyle = i % 3 === 0 ? '#FFFFFF' : frame.accent;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy - size);
+                    ctx.quadraticCurveTo(sx, sy, sx + size, sy);
+                    ctx.quadraticCurveTo(sx, sy, sx, sy + size);
+                    ctx.quadraticCurveTo(sx, sy, sx - size, sy);
+                    ctx.quadraticCurveTo(sx, sy, sx, sy - size);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function updateStripBase() {
+            const canvas = document.getElementById('base-strip-canvas');
+            const ctx = canvas.getContext('2d');
+            const frame = FRAMES.find(f => f.id === state.frameId) || FRAMES[0];
+
+            const photoW = 270;
+            const photoH = 202;
+            const padX = 22;
+            const padTop = 24;
+            const colGap = 16;
+            const rowGap = 14;
+            const footerH = 74;
+
+            const totalW = padX * 2 + photoW * 2 + colGap;
+            const totalH = padTop + photoH * 4 + rowGap * 3 + footerH;
+
+            canvas.width = totalW;
+            canvas.height = totalH;
+
+            // Sync doodle canvas size
+            const doodleCanvas = document.getElementById('doodle-canvas');
+            if (doodleCanvas.width !== totalW || doodleCanvas.height !== totalH) {
+                doodleCanvas.width = totalW;
+                doodleCanvas.height = totalH;
+                redrawDoodleHistory();
+            }
+
+            // Draw Solid, Split, or Patterned Strip Background
+            if (frame.type === 'split') {
+                ctx.fillStyle = frame.left;
+                ctx.fillRect(0, 0, totalW / 2, totalH);
+                ctx.fillStyle = frame.right;
+                ctx.fillRect(totalW / 2, 0, totalW / 2, totalH);
+            } else if (frame.type === 'pattern') {
+                drawStripPatternBackground(ctx, frame, totalW, totalH);
+            } else {
+                ctx.fillStyle = frame.bg;
+                ctx.fillRect(0, 0, totalW, totalH);
+            }
+
+            // Load and draw 4 pairs (Dual4: Left Lens + Right Puzzle | Eight8: 8 Unique Poses)
+            const loadImg = (src) => new Promise(res => {
+                if (!src) return res(null);
+                const im = new Image();
+                im.onload = () => res(im);
+                im.src = src;
+            });
+
+            const isEightMode = state.captureMode === 'eight8';
+
+            Promise.all([
+                ...state.realPhotos.map(loadImg),
+                ...(isEightMode ? [] : state.pixelPhotos.map(loadImg))
+            ]).then(images => {
+                const reals = isEightMode ? images.slice(0, 8) : images.slice(0, 4);
+                const pixels = isEightMode ? [] : images.slice(4, 8);
+
+                for (let i = 0; i < 4; i++) {
+                    const y = padTop + i * (photoH + rowGap);
+                    const leftX = padX;
+                    const rightX = padX + photoW + colGap;
+
+                    const leftImg = isEightMode ? reals[i * 2] : reals[i];
+                    const rightImg = isEightMode ? reals[i * 2 + 1] : pixels[i];
+
+                    if (leftImg) {
+                        ctx.drawImage(leftImg, leftX, y, photoW, photoH);
+                        ctx.strokeStyle = 'rgba(26, 25, 23, 0.35)';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(leftX, y, photoW, photoH);
+                    }
+                    if (rightImg) {
+                        ctx.drawImage(rightImg, rightX, y, photoW, photoH);
+                        ctx.strokeStyle = 'rgba(26, 25, 23, 0.35)';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(rightX, y, photoW, photoH);
+                    }
+                }
+
+                // Footer Caption & Chrono Stamp
+                const footerStartY = padTop + 4 * photoH + 3 * rowGap;
+                const captionRaw = (document.getElementById('strip-caption').value || `NΣXUS // ${state.userEarthCode}`).toUpperCase();
+                const showDate = document.getElementById('toggle-date').checked;
+
+                // Backdrop pill for high legibility on patterned frames
+                if (frame.type === 'pattern') {
+                    ctx.fillStyle = frame.id === 'cosmos-starlight' ? 'rgba(22, 36, 54, 0.92)' : 'rgba(248, 248, 250, 0.92)';
+                    ctx.fillRect(padX, footerStartY + 8, totalW - padX * 2, footerH - 16);
+                }
+
+                ctx.fillStyle = frame.text;
+                ctx.textAlign = 'center';
+                ctx.font = 'bold 14px "Silkscreen", monospace';
+                ctx.fillText(captionRaw, totalW / 2, footerStartY + (showDate ? 31 : 42));
+
+                if (showDate) {
+                    const now = new Date();
+                    const modeTag = isEightMode ? '8-POSE TIMELINE' : 'PUZZLE';
+                    const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} • ${state.userEarthCode} × ${modeTag}`;
+                    ctx.font = '10px "Silkscreen", monospace';
+                    ctx.globalAlpha = 0.85;
+                    ctx.fillText(dateStr, totalW / 2, footerStartY + 51);
+                    ctx.globalAlpha = 1.0;
+                }
+            });
+        }
+
+        // --- Purikura Freehand Doodle Pad ---
+        let isDrawing = false;
+        let currentStroke = null;
+
+        function initDoodlePad() {
+            const canvas = document.getElementById('doodle-canvas');
+            if (canvas.dataset.bound === 'true') return;
+            canvas.dataset.bound = 'true';
+
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: (clientX - rect.left) * (canvas.width / rect.width),
+                    y: (clientY - rect.top) * (canvas.height / rect.height)
+                };
+            };
+
+            const startDraw = (e) => {
+                e.preventDefault();
+                isDrawing = true;
+                const pos = getPos(e);
+                const size = Number(document.getElementById('brush-size').value) || 5;
+                currentStroke = {
+                    tool: state.brushTool,
+                    color: state.brushColor,
+                    size,
+                    points: [pos]
+                };
+            };
+
+            const moveDraw = (e) => {
+                if (!isDrawing || !currentStroke) return;
+                e.preventDefault();
+                const pos = getPos(e);
+                currentStroke.points.push(pos);
+                redrawDoodleHistory();
+                drawSingleStroke(canvas.getContext('2d'), currentStroke);
+            };
+
+            const endDraw = () => {
+                if (!isDrawing) return;
+                isDrawing = false;
+                if (currentStroke && currentStroke.points.length > 0) {
+                    state.doodleHistory.push(currentStroke);
+                    state.actionStack.push({ type: 'stroke' });
+                }
+                currentStroke = null;
+            };
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', moveDraw);
+            window.addEventListener('mouseup', endDraw);
+
+            canvas.addEventListener('touchstart', startDraw, { passive: false });
+            canvas.addEventListener('touchmove', moveDraw, { passive: false });
+            window.addEventListener('touchend', endDraw);
+        }
+
+        function drawSingleStroke(ctx, stroke) {
+            if (!stroke || stroke.points.length === 0) return;
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            if (stroke.tool === 'eraser') {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.strokeStyle = 'rgba(0,0,0,1)';
+                ctx.lineWidth = stroke.size * 2.5;
+            } else if (stroke.tool === 'marker') {
+                ctx.globalAlpha = 0.55;
+                ctx.strokeStyle = stroke.color;
+                ctx.lineWidth = stroke.size * 2.2;
+            } else if (stroke.tool === 'neon') {
+                ctx.shadowColor = stroke.color;
+                ctx.shadowBlur = 12;
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = stroke.size;
+            } else {
+                ctx.strokeStyle = stroke.color;
+                ctx.lineWidth = stroke.size;
+            }
+
+            ctx.beginPath();
+            ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+            for (let i = 1; i < stroke.points.length; i++) {
+                ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function redrawDoodleHistory() {
+            const canvas = document.getElementById('doodle-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            state.doodleHistory.forEach(s => drawSingleStroke(ctx, s));
+        }
+
+        function setBrushTool(tool) {
+            state.brushTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                const active = btn.dataset.tool === tool;
+                btn.className = active
+                    ? 'tool-btn py-2 px-2 rounded-xl border-2 border-[#C88A1E] bg-[#1D4866] text-[#CFC2BA] text-[11px] font-pixel cursor-pointer'
+                    : 'tool-btn py-2 px-2 rounded-xl border border-[#535D55] bg-[#1A1917] text-[#9B816E] text-[11px] font-pixel cursor-pointer';
+            });
+        }
+
+        function setBrushColor(color) {
+            state.brushColor = color;
+            if (state.brushTool === 'eraser') setBrushTool('pen');
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                const isSelected = btn.style.backgroundColor && rgbToHex(btn.style.backgroundColor).toLowerCase() === color.toLowerCase();
+                btn.className = isSelected
+                    ? 'color-btn w-6 h-6 rounded-full ring-2 ring-offset-2 ring-offset-[#23262E] ring-[#C88A1E] cursor-pointer'
+                    : 'color-btn w-6 h-6 rounded-full border border-[#535D55] cursor-pointer';
+            });
+        }
+
+        function rgbToHex(rgb) {
+            if (rgb.startsWith('#')) return rgb;
+            const res = rgb.match(/\d+/g);
+            if (!res) return '';
+            return '#' + res.slice(0, 3).map(x => Number(x).toString(16).padStart(2, '0')).join('');
+        }
+
+        function undoDoodle() {
+            const lastAction = state.actionStack.pop();
+            if (!lastAction) return;
+            if (lastAction.type === 'stroke') {
+                state.doodleHistory.pop();
+                redrawDoodleHistory();
+            } else if (lastAction.type === 'sticker') {
+                const removed = state.activeStickers.pop();
+                if (removed && removed.el) removed.el.remove();
+            }
+        }
+
+        function clearDoodle() {
+            state.doodleHistory = [];
+            state.activeStickers = [];
+            state.actionStack = [];
+            redrawDoodleHistory();
+            document.getElementById('interactive-stickers-layer').innerHTML = '';
+        }
+
+        // --- Custom Craft Relics & Auto Sticker Sheet Slicer ---
+        function initBuiltInStickers() {
+            state.stickerCatalog = BUILTIN_CRAFT_STICKERS.map(item => ({
+                name: item.name,
+                src: 'data:image/svg+xml;utf8,' + encodeURIComponent(item.svg)
+            }));
+            renderStickerTray();
+            tryAutoLoadRepoStickerSheet();
+        }
+
+        function renderStickerTray() {
+            const tray = document.getElementById('sticker-tray');
+            tray.innerHTML = state.stickerCatalog.map((st, idx) => `
+                <button onclick="addSticker(${idx})" title="${st.name}"
+                    class="aspect-square p-1.5 rounded-xl bg-[#1A1917] hover:bg-[#1D4866] border border-[#535D55] hover:border-[#C88A1E] flex items-center justify-center transition cursor-pointer">
+                    <img src="${st.src}" alt="${st.name}" class="w-full h-full object-contain pointer-events-none">
+                </button>
+            `).join('');
+        }
+
+        function tryAutoLoadRepoStickerSheet() {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                const sliced = sliceStickerSheetToTransparentPNGs(img);
+                if (sliced.length >= 4) {
+                    state.stickerCatalog = sliced;
+                    renderStickerTray();
+                }
+            };
+            img.onerror = () => {};
+            img.src = 'stickers.png';
+        }
+
+        function handleCustomSheetUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const sliced = sliceStickerSheetToTransparentPNGs(img);
+                    if (sliced.length > 0) {
+                        state.stickerCatalog = sliced;
+                        renderStickerTray();
+                        showToast(`Extracted ${sliced.length} transparent stickers from your sheet!`);
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function sliceStickerSheetToTransparentPNGs(img) {
+            const w = img.naturalWidth || img.width;
+            const h = img.naturalHeight || img.height;
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const data = imgData.data;
+
+            // Remove near-white background pixels
+            const mask = new Uint8Array(w * h);
+            for (let i = 0; i < w * h; i++) {
+                const r = data[i * 4];
+                const g = data[i * 4 + 1];
+                const b = data[i * 4 + 2];
+                const a = data[i * 4 + 3];
+                const isBg = a < 20 || (r > 238 && g > 238 && b > 238);
+                if (isBg) {
+                    data[i * 4 + 3] = 0;
+                    mask[i] = 0;
+                } else {
+                    mask[i] = 1;
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+
+            // Connected components flood-fill to isolate each sticker
+            const visited = new Uint8Array(w * h);
+            const boxes = [];
+            const stack = new Int32Array(w * h);
+
+            for (let y = 0; y < h; y += 2) {
+                for (let x = 0; x < w; x += 2) {
+                    const idx = y * w + x;
+                    if (mask[idx] === 1 && !visited[idx]) {
+                        let minX = x, maxX = x, minY = y, maxY = y;
+                        let count = 0;
+                        let ptr = 0;
+                        stack[ptr++] = idx;
+                        visited[idx] = 1;
+
+                        while (ptr > 0) {
+                            const cur = stack[--ptr];
+                            const cx = cur % w;
+                            const cy = (cur / w) | 0;
+                            count++;
+                            if (cx < minX) minX = cx;
+                            if (cx > maxX) maxX = cx;
+                            if (cy < minY) minY = cy;
+                            if (cy > maxY) maxY = cy;
+
+                            const neighbors = [cur - 1, cur + 1, cur - w, cur + w];
+                            for (let n = 0; n < 4; n++) {
+                                const nb = neighbors[n];
+                                if (nb >= 0 && nb < w * h && mask[nb] === 1 && !visited[nb]) {
+                                    visited[nb] = 1;
+                                    stack[ptr++] = nb;
+                                }
+                            }
+                        }
+
+                        const bw = maxX - minX;
+                        const bh = maxY - minY;
+                        if (count > 250 && bw > 24 && bh > 24) {
+                            boxes.push({ minX, minY, maxX, maxY });
+                        }
+                    }
+                }
+            }
+
+            boxes.sort((a, b) => Math.abs(a.minY - b.minY) > 40 ? a.minY - b.minY : a.minX - b.minX);
+
+            return boxes.map((box, i) => {
+                const pad = 4;
+                const sx = Math.max(0, box.minX - pad);
+                const sy = Math.max(0, box.minY - pad);
+                const sw = Math.min(w - sx, box.maxX - box.minX + pad * 2);
+                const sh = Math.min(h - sy, box.maxY - box.minY + pad * 2);
+                const sc = document.createElement('canvas');
+                sc.width = sw;
+                sc.height = sh;
+                sc.getContext('2d').drawImage(c, sx, sy, sw, sh, 0, 0, sw, sh);
+                return {
+                    name: `Custom Relic #${i + 1}`,
+                    src: sc.toDataURL('image/png')
+                };
+            });
+        }
+
+        function addSticker(index) {
+            const item = state.stickerCatalog[index];
+            if (!item) return;
+
+            const layer = document.getElementById('interactive-stickers-layer');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'absolute w-16 h-16 pointer-events-auto cursor-move select-none flex items-center justify-center group';
+            wrapper.style.left = `${35 + (state.activeStickers.length % 4) * 18}%`;
+            wrapper.style.top = `${20 + (state.activeStickers.length % 5) * 14}%`;
+
+            const img = document.createElement('img');
+            img.src = item.src;
+            img.className = 'w-full h-full object-contain drop-shadow-md pointer-events-none';
+            wrapper.appendChild(img);
+
+            const delBtn = document.createElement('button');
+            delBtn.textContent = '×';
+            delBtn.className = 'hidden group-hover:flex absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#7D322B] text-white text-xs items-center justify-center border border-[#C88A1E] cursor-pointer';
+            delBtn.onclick = (e) => {
+                e.stopPropagation();
+                wrapper.remove();
+                state.activeStickers = state.activeStickers.filter(s => s.el !== wrapper);
+            };
+            wrapper.appendChild(delBtn);
+
+            // Drag support (mouse + touch)
+            let dragging = false, offsetX = 0, offsetY = 0;
+            const onDown = (e) => {
+                dragging = true;
+                const rect = wrapper.getBoundingClientRect();
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                offsetX = cx - rect.left;
+                offsetY = cy - rect.top;
+            };
+            const onMove = (e) => {
+                if (!dragging) return;
+                e.preventDefault();
+                const parentRect = layer.getBoundingClientRect();
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                const xPct = ((cx - parentRect.left - offsetX) / parentRect.width) * 100;
+                const yPct = ((cy - parentRect.top - offsetY) / parentRect.height) * 100;
+                wrapper.style.left = `${Math.max(-10, Math.min(90, xPct))}%`;
+                wrapper.style.top = `${Math.max(-5, Math.min(92, yPct))}%`;
+            };
+            const onUp = () => { dragging = false; };
+
+            wrapper.addEventListener('mousedown', onDown);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+            wrapper.addEventListener('touchstart', onDown, { passive: false });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onUp);
+
+            layer.appendChild(wrapper);
+            const record = { el: wrapper, img, src: item.src };
+            state.activeStickers.push(record);
+            state.actionStack.push({ type: 'sticker' });
+        }
+
+        function clearStickers() {
+            state.activeStickers = [];
+            state.actionStack = state.actionStack.filter(a => a.type !== 'sticker');
+            document.getElementById('interactive-stickers-layer').innerHTML = '';
+        }
+
+        // --- Composite & Export Final Dual-Strip Artifact PNG ---
+        async function downloadFinalStrip() {
+            const baseCanvas = document.getElementById('base-strip-canvas');
+            const doodleCanvas = document.getElementById('doodle-canvas');
+            const stage = document.getElementById('strip-stage');
+
+            const out = document.createElement('canvas');
+            out.width = baseCanvas.width;
+            out.height = baseCanvas.height;
+            const ctx = out.getContext('2d');
+
+            // 1. Base Strip + 8 Photos + Caption
+            ctx.drawImage(baseCanvas, 0, 0);
+            // 2. Freehand Eldritch Doodles
+            ctx.drawImage(doodleCanvas, 0, 0);
+
+            // 3. Draggable Relics / Stickers
+            const stageRect = stage.getBoundingClientRect();
+            const scaleX = out.width / stageRect.width;
+            const scaleY = out.height / stageRect.height;
+
+            for (const st of state.activeStickers) {
+                if (!st.el || !st.el.parentElement) continue;
+                const r = st.el.getBoundingClientRect();
+                const dx = (r.left - stageRect.left) * scaleX;
+                const dy = (r.top - stageRect.top) * scaleY;
+                const dw = r.width * scaleX;
+                const dh = r.height * scaleY;
+                ctx.drawImage(st.img, dx, dy, dw, dh);
+            }
+
+            const link = document.createElement('a');
+            link.download = `NEXUS-${state.userEarthCode}-${Date.now()}.png`;
+            link.href = out.toDataURL('image/png');
+            link.click();
+            showToast('Artifact exported to your device!');
+        }
+
+        // --- Bootstrap on Window Load ---
+        window.onload = function () {
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+            assignUserEarth(false);
+            renderFilterButtons();
+            initBuiltInStickers();
+            initCamera();
+        };
+    </script>
+</body>
+</html>
